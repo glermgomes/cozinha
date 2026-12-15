@@ -1,0 +1,3251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projeto Cozinha 2D/3D — Madesa Nice &amp; Layout Completo</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #ea580c;
+      --chart-3: #059669;
+      --chart-4: #0891b2;
+      --chart-5: #7c3aed;
+      --chart-6: #ca8a04;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --content: #111827;
+        --card: #1e293b;
+        --sidebar: #0f172a;
+        --card-border: #334155;
+        --border: #334155;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #334155;
+        --secondary-foreground: #f8fafc;
+        --accent: #334155;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-1: #60a5fa;
+        --chart-2: #fb923c;
+        --chart-3: #34d399;
+        --chart-4: #22d3ee;
+        --chart-5: #a78bfa;
+        --chart-6: #facc15;
+      }
+    }
+    * { box-sizing: border-box; }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 0.7; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    canvas { touch-action: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div id="app" class="max-w-[1640px] mx-auto px-3 py-3 sm:px-5 sm:py-4 space-y-3 min-w-0">
+
+    <!-- Header & Global Actions -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)]">
+            Cozinha Modulada 2D/3D — Coleção Madesa Nice + Eletros
+          </h1>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30">
+            Fase 3: Móveis, Eletros &amp; Ofertas
+          </span>
+          <span id="alert-badge" class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--warning)] text-[var(--primary-foreground)]">
+            Atenção técnica
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Criciúma - SC &bull; 335 × 152 × 260 cm &bull; Portas retas sem puxador protuberante &bull; Clique em qualquer módulo para detalhes
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-mobile-settings" type="button"
+          class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)] transition">
+          Ajustes &amp; Módulos
+        </button>
+        <button id="btn-ruler" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)] transition">
+          Régua 2D: Desligada
+        </button>
+        <button id="btn-clear-ruler" type="button"
+          class="hidden inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:bg-[var(--accent)] transition">
+          Limpar
+        </button>
+        <a href="lista-compras.html"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)] hover:bg-[var(--accent)] transition">
+          Lista de Compras
+        </a>
+        <button id="btn-copy-summary" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+          Copiar Lista &amp; Medidas
+        </button>
+        <button id="btn-reset" type="button"
+          class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition">
+          Resetar
+        </button>
+      </div>
+    </header>
+
+    <!-- Presets Strip -->
+    <section class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Composições:</span>
+        <button data-preset="nice_completo" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">
+          Nice Completo (Depurador + Arm.)
+        </button>
+        <button data-preset="nice_misto" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">
+          Nice Misto (Vidro + Aberto)
+        </button>
+        <button data-preset="nice_cheia" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">
+          Parede Cheia (Sem Arm. Esq.)
+        </button>
+        <button data-preset="ambiente" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">
+          Só Ambiente (Sem Móveis)
+        </button>
+      </div>
+      <div id="tech-alert-text" class="text-xs font-medium text-[var(--muted-foreground)]">
+        Quadro elétrico (Z 206–244 cm, Y 42–68 cm) com acesso preservado e portas sem colisão.
+      </div>
+    </section>
+
+    <!-- KPI Summary Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 min-w-0">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 min-w-0">
+        <div class="text-xs text-[var(--muted-foreground)]">Parede Principal (Inferior)</div>
+        <div class="flex items-baseline justify-between gap-2 mt-0.5">
+          <span id="kpi-inf" class="text-base sm:text-lg font-semibold tabular-nums">240 + 70 cm</span>
+          <span id="kpi-inf-sub" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">160 pia + 80 forno</span>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 min-w-0">
+        <div class="text-xs text-[var(--muted-foreground)]">Aéreos &amp; Temperos</div>
+        <div class="flex items-baseline justify-between gap-2 mt-0.5">
+          <span id="kpi-sup" class="text-base sm:text-lg font-semibold tabular-nums">120 + 60 + 80</span>
+          <span id="kpi-sup-sub" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">Topo 244 cm</span>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 min-w-0">
+        <div class="text-xs text-[var(--muted-foreground)]">Livre p/ Torneira / Depurador</div>
+        <div class="flex items-baseline justify-between gap-2 mt-0.5">
+          <span id="kpi-clear" class="text-base sm:text-lg font-semibold tabular-nums">63 / 78 cm</span>
+          <span id="kpi-clear-sub" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">Pia / Indução</span>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 min-w-0">
+        <div class="text-xs text-[var(--muted-foreground)]">Corredor Livre</div>
+        <div class="flex items-baseline justify-between gap-2 mt-0.5">
+          <span id="kpi-corridor" class="text-base sm:text-lg font-semibold tabular-nums">92 cm</span>
+          <span id="kpi-corridor-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--success)] text-[var(--primary-foreground)]">
+            Confortável
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Tabs + Layer Toggles Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-2">
+      <nav id="view-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap min-w-0" role="tablist">
+        <button data-tab="combinado" role="tab" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0">
+          Combinado (2D + 3D)
+        </button>
+        <button data-tab="3d" role="tab" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0">
+          3D Interativo
+        </button>
+        <button data-tab="elevacao" role="tab" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0">
+          Elevação Principal (2D)
+        </button>
+        <button data-tab="planta" role="tab" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0">
+          Planta Baixa (2D)
+        </button>
+        <button data-tab="corte" role="tab" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0">
+          Corte Lateral (2D)
+        </button>
+        <button data-tab="catalogo" role="tab" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0">
+          Módulos &amp; Alternativas
+        </button>
+        <button data-tab="ofertas" role="tab" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0">
+          Ofertas &amp; Compras
+        </button>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-1 text-xs">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="tog-moveis" type="checkbox" class="accent-[var(--primary)]" checked />
+          <span>Móveis</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="tog-cotas" type="checkbox" class="accent-[var(--primary)]" checked />
+          <span>Cotas</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="tog-grade" type="checkbox" class="accent-[var(--primary)]" checked />
+          <span>Grade 10cm</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="tog-infra" type="checkbox" class="accent-[var(--primary)]" checked />
+          <span>Quadro/Água</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="tog-mesa" type="checkbox" class="accent-[var(--primary)]" checked />
+          <span>Mesa Oposta</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Main Workspace: Content + Controls Sidebar -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start min-w-0">
+
+      <!-- Left/Main Canvas Area -->
+      <main id="main-col" class="lg:col-span-8 xl:col-span-9 space-y-3 min-w-0">
+
+        <!-- Inspector & Ruler Feedback Strip -->
+        <div id="inspector-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span id="inspector-dot" class="w-2.5 h-2.5 rounded-full shrink-0 bg-[var(--chart-1)]"></span>
+            <span id="inspector-title" class="font-semibold text-[var(--foreground)]">Aéreo Madesa Nice 120 cm</span>
+            <span id="inspector-desc" class="text-[var(--muted-foreground)] font-mono tabular-nums">
+              X: 35 → 155 cm &bull; P: 31 cm &bull; Z: 178 → 244 cm
+            </span>
+          </div>
+          <div id="ruler-readout" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+            Clique em um módulo ou zona para detalhes
+          </div>
+        </div>
+
+        <!-- 3D View Container -->
+        <section id="panel-3d" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-[var(--border)] bg-[var(--content)]">
+            <div class="flex items-center gap-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Modelo Volumétrico 3D
+              </h2>
+              <span class="text-xs text-[var(--muted-foreground)] hidden sm:inline">
+                Arraste: girar &bull; Scroll: zoom &bull; Shift+arraste: mover
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-cam="iso" class="cam-btn px-2 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] transition">Isométrica</button>
+              <button data-cam="front" class="cam-btn px-2 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] transition">Frontal</button>
+              <button data-cam="top" class="cam-btn px-2 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] transition">Topo 3D</button>
+              <button data-cam="side" class="cam-btn px-2 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] transition">Lateral</button>
+              <button data-cam="inside" class="cam-btn px-2 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] transition">Canto Esq.</button>
+              <span class="h-4 w-px bg-[var(--border)] mx-0.5"></span>
+              <button id="btn-proj" type="button" class="px-2 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition">
+                Perspectiva
+              </button>
+              <button id="btn-cutaway" type="button" class="px-2 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition">
+                Paredes: Auto
+              </button>
+              <button id="btn-zoom-in" type="button" class="px-2 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition">+</button>
+              <button id="btn-zoom-out" type="button" class="px-2 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition">&minus;</button>
+            </div>
+          </div>
+          <div id="canvas-wrap" class="relative w-full h-[400px] sm:h-[460px] bg-[var(--background)]">
+            <canvas id="canvas-3d" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+            <div class="pointer-events-none absolute bottom-2 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+              <div class="flex flex-wrap items-center gap-3 bg-[var(--card)]/90 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-[var(--border)]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)]"></span>Módulos Nice</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-6)]"></span>Nicho Aberto</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-2)]"></span>Indução / Forno / Depurador</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-4)]"></span>Quadro Elétrico / Água</span>
+              </div>
+              <span id="cam-readout" class="bg-[var(--card)]/90 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-[var(--border)] font-mono tabular-nums">
+                Perspectiva &bull; 100%
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2D Views Grid -->
+        <div id="grid-2d" class="grid grid-cols-1 xl:grid-cols-2 gap-3 min-w-0">
+
+          <!-- Elevação Principal (Front Wall) -->
+          <section id="panel-elevacao" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden min-w-0">
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[var(--border)] bg-[var(--content)]">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Elevação Parede Principal (335 × 260 cm)
+              </h2>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">Pia + Indução/Forno + Gelad.</span>
+            </div>
+            <div class="p-2 overflow-x-auto bg-[var(--background)]">
+              <svg id="svg-elevacao" viewBox="0 0 800 500" class="w-full min-w-[540px] h-auto select-none"></svg>
+            </div>
+          </section>
+
+          <!-- Planta Baixa (Top View) -->
+          <section id="panel-planta" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden min-w-0">
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[var(--border)] bg-[var(--content)]">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Planta Baixa (Vista Superior &bull; 335 × 152 cm)
+              </h2>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">Porta Esq. + Mesa Oposta</span>
+            </div>
+            <div class="p-2 overflow-x-auto bg-[var(--background)]">
+              <svg id="svg-planta" viewBox="0 0 800 450" class="w-full min-w-[540px] h-auto select-none"></svg>
+            </div>
+          </section>
+
+          <!-- Corte Lateral (Side Section) -->
+          <section id="panel-corte" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden min-w-0 xl:col-span-2">
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[var(--border)] bg-[var(--content)]">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Corte Transversal (Profundidades: Pedra 60cm, Aéreo 31cm, Temperos 18cm &amp; Parede Esq.)
+              </h2>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">Alturas Z</span>
+            </div>
+            <div class="p-2 overflow-x-auto bg-[var(--background)]">
+              <svg id="svg-corte" viewBox="0 0 700 450" class="w-full max-w-[780px] mx-auto min-w-[420px] h-auto select-none"></svg>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Módulos & Alternativas Tab Panel -->
+        <section id="panel-catalogo" class="hidden space-y-3 min-w-0">
+          <!-- Dynamic Bill of Materials -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">Lista de Peças Ativas no Desenho</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Atualizada automaticamente conforme suas escolhas no painel lateral.</p>
+              </div>
+              <span id="bom-count" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)]">0 módulos</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                    <th class="py-2 pr-3 font-semibold">Módulo / Item</th>
+                    <th class="py-2 px-3 font-semibold">Linha / Referência</th>
+                    <th class="py-2 px-3 font-semibold font-mono">Dimensões (L×P×A)</th>
+                    <th class="py-2 px-3 font-semibold font-mono">Posição (X / Z)</th>
+                    <th class="py-2 pl-3 font-semibold">Observação Técnica</th>
+                  </tr>
+                </thead>
+                <tbody id="bom-tbody" class="divide-y divide-[var(--border)]"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Brand & Collection Comparison -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+              <h3 class="text-sm font-semibold text-[var(--foreground)]">
+                Comparativo de Coleções (Critério: Portas Retas / Sem Puxador Saliente)
+              </h3>
+              <div class="space-y-2 text-xs">
+                <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                  <div class="font-semibold text-[var(--primary)]">1. Madesa Nice (Base selecionada)</div>
+                  <p class="text-[var(--muted-foreground)] mt-0.5">
+                    Portas retas em MDP com perfil de alumínio embutido (sem alça saliente e sem chanfro). Aéreos têm <strong>31 cm</strong> de profundidade (ótimo sobre a pia); balcões têm <strong>52 cm</strong> — por isso no fogão combinamos com o Balcão Forno <strong>60 cm</strong> da Madesa Ágata/Glamy.
+                  </p>
+                </div>
+                <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                  <div class="font-semibold text-[var(--foreground)]">2. Madesa Ágata (Complementar / Alternativa direta)</div>
+                  <p class="text-[var(--muted-foreground)] mt-0.5">
+                    Mesma estética limpa e reta, possui o <strong>Balcão 80 × 60 cm próprio para Forno de Embutir + Cooktop</strong> e aéreos de 66 cm (inclusive aéreo 80 cm com nicho aberto inferior para temperos).
+                  </p>
+                </div>
+                <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                  <div class="font-semibold text-[var(--foreground)]">3. Kappesberg (Linhas Cava / Perfil Reto — ex: Maxxi / Botânica)</div>
+                  <p class="text-[var(--muted-foreground)] mt-0.5">
+                    Frentes lisas com puxador cava usinado ou perfil embutido, sem chanfro colonial. Possui balcões específicos de 80 cm para forno de embutir e nichos abertos modulares de 20/40/60 cm.
+                  </p>
+                </div>
+                <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                  <div class="font-semibold text-[var(--foreground)]">4. Bartira (Linhas com Perfil Alumínio Reto)</div>
+                  <p class="text-[var(--muted-foreground)] mt-0.5">
+                    Alternativa prática com frentes lisas e perfil anodizado discreto, sem acabamento em vidro total na porta (ao contrário da Madesa Lux/Reims que usam vidro aplicado).
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+              <h3 class="text-sm font-semibold text-[var(--foreground)]">
+                Checklist Técnico das Fotos &amp; Instalação
+              </h3>
+              <ul id="tech-checklist" class="space-y-2 text-xs text-[var(--muted-foreground)]"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ofertas & Compras Tab Panel -->
+        <section id="panel-ofertas" class="hidden space-y-3 min-w-0">
+          <!-- Header & Actions -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">
+                  Ofertas Atualizadas &amp; Lista Completa de Compras
+                </h2>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30">
+                  Criciúma - SC &bull; Rede 220V
+                </span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+                  Atualizado em 15/12/2026
+                </span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">
+                Todas as 9 peças de móveis (Madesa Nice + Balcão Forno 80×60 Ágata/Glamy) e os 4 eletrodomésticos 220V com faixas atuais, alvos históricos e links diretos. Marque o que já comprou para acompanhar o saldo restante.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-off-copy" type="button"
+                class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+                Copiar Compras Pendentes
+              </button>
+              <button id="btn-off-reset" type="button"
+                class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] transition">
+                Resetar Marcações
+              </button>
+            </div>
+          </div>
+
+          <!-- KPIs Orçamento Compras -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">Móveis (9 peças listadas)</div>
+              <div class="flex items-baseline justify-between gap-2 mt-0.5">
+                <span id="kpi-off-moveis" class="text-base sm:text-lg font-semibold tabular-nums">R$ 0</span>
+                <span id="kpi-off-moveis-sub" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">0/9 compradas</span>
+              </div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">Eletros Selecionados (220V)</div>
+              <div class="flex items-baseline justify-between gap-2 mt-0.5">
+                <span id="kpi-off-eletros" class="text-base sm:text-lg font-semibold tabular-nums">R$ 0</span>
+                <span id="kpi-off-eletros-sub" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">0/4 comprados</span>
+              </div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">Total Estimado (+ frete SC)</div>
+              <div class="flex items-baseline justify-between gap-2 mt-0.5">
+                <span id="kpi-off-total" class="text-base sm:text-lg font-semibold tabular-nums">R$ 0</span>
+                <span id="kpi-off-total-sub" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">Falta R$ 0</span>
+              </div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">Oportunidades No Alvo Hoje</div>
+              <div class="flex items-baseline justify-between gap-2 mt-0.5">
+                <span id="kpi-off-alvos" class="text-base sm:text-lg font-semibold tabular-nums text-[var(--success)]">0</span>
+                <span id="kpi-off-alvos-sub" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">Economia est.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter & Search Bar -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-off-filter="todos" type="button" class="off-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">Todos</button>
+              <button data-off-filter="moveis" type="button" class="off-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">Móveis (9 peças)</button>
+              <button data-off-filter="eletros" type="button" class="off-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">Eletrodomésticos (220V)</button>
+              <button data-off-filter="no_alvo" type="button" class="off-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">No Alvo Hoje</button>
+              <button data-off-filter="pendentes" type="button" class="off-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">Pendentes</button>
+              <button data-off-filter="comprados" type="button" class="off-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition">Comprados</button>
+            </div>
+            <div class="w-full md:w-72">
+              <input id="off-search" type="search" placeholder="Filtrar por peça, modelo, marca ou medida..."
+                class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]" />
+            </div>
+          </div>
+
+          <!-- Dynamic Offers Content -->
+          <div id="ofertas-content" class="space-y-3"></div>
+        </section>
+
+      </main>
+
+      <!-- Right Sidebar: Controls & Parameters -->
+      <aside id="sidebar-panel" class="hidden lg:block lg:col-span-4 xl:col-span-3 space-y-3 min-w-0">
+
+        <!-- 1. Acabamento & Parede Esquerda (Sobre a Pedra) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            1. Estilo Nice &amp; Parede Esquerda
+          </h3>
+
+          <label class="block text-xs">
+            <span class="text-[var(--muted-foreground)] block mb-1">Paleta Madesa Nice</span>
+            <select id="inp-cor" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+              <option value="cinza">Cinza Nice + Perfil Chumbo</option>
+              <option value="crema">Crema Nice + Madeira Clara</option>
+              <option value="branco">Branco + Rustic (Amadeirado)</option>
+              <option value="cinza_rustic">Cinza + Rustic (Amadeirado)</option>
+            </select>
+          </label>
+
+          <label class="block text-xs">
+            <span class="text-[var(--muted-foreground)] block mb-1">Armário Parede Esquerda (sobre pedra)</span>
+            <select id="inp-esq-modo" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+              <option value="esq_35_frente">Armário 35cm à Frente (Y 33–68) + Recorte Quadro</option>
+              <option value="esq_correr_60">Armário 60cm (Y 8–68) Portas de Correr + Recorte</option>
+              <option value="esq_aberto_60">Nichos Abertos 60cm (s/ porta) + Tampa Quadro</option>
+              <option value="esq_baixo_35">Armário 35cm à Frente Abaixo do Quadro (Z &le; 202)</option>
+              <option value="off">Sem armário na parede esquerda</option>
+            </select>
+          </label>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Quadro elétrico real: <strong>206–244 cm</strong> do chão e <strong>42–68 cm</strong> da parede de trás (26×38 cm). Módulos em <strong>Y 33–68 cm</strong>, de correr ou abertos evitam que a porta bata no aéreo de trás (Y 0–31 cm).
+          </p>
+        </div>
+
+        <!-- 2. Parede Principal (Aéreos + Temperos) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            2. Aéreos &amp; Nicho de Temperos
+          </h3>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Altura Aéreo Pia</span>
+              <select id="inp-aereo-alt" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+                <option value="66">66 cm (Alto / Ágata)</option>
+                <option value="50">50 cm (Nice Padrão)</option>
+              </select>
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Estilo das Portas</span>
+              <select id="inp-aereo-estilo" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+                <option value="liso">Portas Lisas (Cava)</option>
+                <option value="vidro">1 Porta c/ Vidro</option>
+                <option value="misto">Vidro + Nicho Lateral</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs font-medium cursor-pointer p-2 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+            <input id="inp-nicho-temperos" type="checkbox" class="accent-[var(--primary)]" checked />
+            <span>Elevar aéreo + Nicho aberto meia-alt./prof.</span>
+          </label>
+
+          <div id="temperos-fields" class="grid grid-cols-2 gap-2">
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Alt. Nicho (cm)</span>
+              <input id="inp-temp-alt" type="number" min="18" max="40" step="1"
+                class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono tabular-nums text-xs" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Prof. Nicho (cm)</span>
+              <input id="inp-temp-prof" type="number" min="12" max="26" step="1"
+                class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono tabular-nums text-xs" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Espaço Fogão (Indução + Forno + Depurador) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            3. Vão Fogão (87 cm): Indução + Depurador
+          </h3>
+
+          <label class="block text-xs">
+            <span class="text-[var(--muted-foreground)] block mb-1">Depurador + Armário Superior</span>
+            <select id="inp-coifa" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+              <option value="depurador_80_aereo80">Depurador Slim 80 + Aéreo 80 + Nicho 20</option>
+              <option value="depurador_60_aereo80">Depurador Slim 60 + Aéreo 80 cm</option>
+              <option value="depurador_60_aereo60">Depurador Slim 60 + Aéreo 60 cm</option>
+              <option value="parede_60">Comparar: Coifa Parede 60 cm (s/ armário)</option>
+            </select>
+          </label>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Alt. Mín. Depurador</span>
+              <input id="inp-coifa-h" type="number" min="60" max="85" step="1"
+                class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono tabular-nums text-xs" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Alt. Geladeira (cm)</span>
+              <input id="inp-gel-alt" type="number" min="150" max="200" step="1"
+                class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono tabular-nums text-xs" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. Medidas do Ambiente & Pedra (das Fotos) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+              4. Medidas Reais &amp; Pedra (cm)
+            </h3>
+            <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+              <input id="inp-snap" type="checkbox" class="accent-[var(--primary)]" checked />
+              <span>Snap 5cm</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Comp.</span>
+              <input id="inp-comprimento" type="number" min="200" max="500" class="w-full px-1.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Largura</span>
+              <input id="inp-largura" type="number" min="100" max="350" class="w-full px-1.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Pé-dir.</span>
+              <input id="inp-pedireito" type="number" min="210" max="350" class="w-full px-1.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Pedra Pia</span>
+              <input id="inp-pedra" type="number" min="80" max="250" class="w-full px-1.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Vão Fogão</span>
+              <input id="inp-fogao" type="number" min="60" max="130" class="w-full px-1.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Vão Gelad.</span>
+              <input id="inp-geladeira" type="number" min="65" max="120" class="w-full px-1.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Prof. Pedra (cm)</span>
+              <input id="inp-prof-pedra" type="number" min="45" max="75" class="w-full px-1.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Alt. Pedra (cm)</span>
+              <input id="inp-alt-pedra" type="number" min="75" max="100" class="w-full px-1.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Cuba L (cm)</span>
+              <input id="inp-cuba-l" type="number" min="25" max="80" class="w-full px-1.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            </label>
+            <label class="block text-xs">
+              <span class="text-[var(--muted-foreground)] block mb-1">Cuba &rarr; Dir. (cm)</span>
+              <input id="inp-cuba-dir" type="number" min="5" max="100" class="w-full px-1.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-xs" />
+            </label>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="pointer-events-none fixed bottom-4 right-4 z-50 opacity-0 translate-y-2 transition-all duration-200 px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--foreground)] text-[var(--background)] shadow-lg">
+      Copiado!
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULTS = {
+        comprimento: 335,
+        largura: 152,
+        peDireito: 260,
+        pedraPia: 168,
+        vaoFogao: 87,
+        vaoGeladeira: 80,
+        profPedra: 60,
+        alturaPedra: 88,
+        espessuraPedra: 4,
+        frontao: 10,
+        cubaL: 37,
+        cubaDistDir: 19,
+        cubaP: 34,
+        aguaZ: 55,
+        portaAtiva: true,
+        portaPos: 70,
+        portaL: 80,
+        portaA: 210,
+        passagemLav: true,
+        quadroEletrico: true,
+        mesaOposta: true,
+        showMoveis: true,
+        corNice: 'cinza',
+        esqModo: 'esq_35_frente',
+        aereoAlt: 66,
+        aereoEstilo: 'liso',
+        nichoTemperos: true,
+        tempAlt: 25,
+        tempProf: 18,
+        coifaTipo: 'depurador_80_aereo80',
+        coifaAltura: 70,
+        gelAlt: 180,
+        showCotas: true,
+        showGrade: true,
+        showInfra: true,
+        snapRuler: true
+      };
+
+      const state = Object.assign({}, DEFAULTS);
+
+      let activeTab = 'combinado';
+      let activePreset = 'nice_completo';
+      let selectedItemId = 'aereo_pia';
+      let rulerMode = false;
+      let rulerPoints = { planta: [], elevacao: [], corte: [] };
+      let rulerHover = { planta: null, elevacao: null, corte: null };
+
+      const cam = {
+        yaw: 0.56,
+        pitch: 0.44,
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        perspective: true,
+        cutaway: true
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function getThemeColors() {
+        const cs = getComputedStyle(document.documentElement);
+        const pick = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+        const isLight = document.documentElement.classList.contains('light');
+        return {
+          isLight,
+          bg: pick('--background', isLight ? '#f8fafc' : '#0f172a'),
+          content: pick('--content', isLight ? '#f1f5f9' : '#1e293b'),
+          card: pick('--card', isLight ? '#ffffff' : '#1e293b'),
+          border: pick('--border', isLight ? '#cbd5e1' : '#334155'),
+          fg: pick('--foreground', isLight ? '#0f172a' : '#f8fafc'),
+          muted: pick('--muted-foreground', isLight ? '#475569' : '#94a3b8'),
+          primary: pick('--primary', '#2563eb'),
+          success: pick('--success', '#16a34a'),
+          warning: pick('--warning', '#d97706'),
+          error: pick('--error', '#dc2626'),
+          c1: pick('--chart-1', '#3b82f6'),
+          c2: pick('--chart-2', '#f97316'),
+          c3: pick('--chart-3', '#10b981'),
+          c4: pick('--chart-4', '#06b6d4'),
+          c5: pick('--chart-5', '#8b5cf6'),
+          c6: pick('--chart-6', '#eab308')
+        };
+      }
+
+      function getPalette(T) {
+        if (state.corNice === 'crema') {
+          return {
+            doorTop: '#e7dfd3', doorFront: '#dcd2c3', doorSide: '#c8bcab',
+            body: '#d6c3a5', openWood: '#c49a6c', groove: '#78716c', glass: hexOrColorWithAlpha('#64748b', 0.45)
+          };
+        }
+        if (state.corNice === 'branco') {
+          return {
+            doorTop: '#f1f5f9', doorFront: '#e2e8f0', doorSide: '#cbd5e1',
+            body: '#c89d70', openWood: '#b98856', groove: '#64748b', glass: hexOrColorWithAlpha('#38bdf8', 0.35)
+          };
+        }
+        if (state.corNice === 'cinza_rustic') {
+          return {
+            doorTop: '#8b939e', doorFront: '#78818d', doorSide: '#646d78',
+            body: '#b98b5c', openWood: '#b98b5c', groove: '#334155', glass: hexOrColorWithAlpha('#1e293b', 0.48)
+          };
+        }
+        return {
+          doorTop: '#8d96a3', doorFront: '#7a8391', doorSide: '#656e7b',
+          body: '#5a626e', openWood: '#a8845d', groove: '#334155', glass: hexOrColorWithAlpha('#0f172a', 0.45)
+        };
+      }
+
+      function shadeHex(hex, factor) {
+        let h = hex.replace('#', '');
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        const r = Math.min(255, Math.max(0, Math.round(parseInt(h.slice(0, 2), 16) * factor)));
+        const g = Math.min(255, Math.max(0, Math.round(parseInt(h.slice(2, 4), 16) * factor)));
+        const b = Math.min(255, Math.max(0, Math.round(parseInt(h.slice(4, 6), 16) * factor)));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function hexOrColorWithAlpha(color, alpha) {
+        if (!color) return `rgba(128,128,128,${alpha})`;
+        const c = color.trim();
+        if (c.startsWith('#')) {
+          let h = c.slice(1);
+          if (h.length === 3) h = h.split('').map(ch => ch + ch).join('');
+          if (h.length === 6) {
+            return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${alpha})`;
+          }
+        }
+        const m = c.match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+        if (m) return `rgba(${m[1]},${m[2]},${m[3]},${alpha})`;
+        const mOk = c.match(/oklch\(([^)]+)\)/i);
+        if (mOk) return `oklch(${mOk[1].split('/')[0].trim()} / ${alpha})`;
+        return c;
+      }
+
+      function getLayout() {
+        const L = Math.max(200, state.comprimento);
+        const W = Math.max(100, state.largura);
+        const H = Math.max(210, state.peDireito);
+
+        const wPia = Math.max(80, state.pedraPia);
+        const wFog = Math.max(60, state.vaoFogao);
+        const wGel = Math.max(65, state.vaoGeladeira);
+        const sumZones = wPia + wFog + wGel;
+
+        const pia = { id: 'pia', name: 'Pedra Existente (Granito Preto)', x0: 0, x1: wPia, w: wPia };
+        const fogao = { id: 'fogao', name: 'Vão Indução + Forno + Depurador', x0: wPia, x1: wPia + wFog, w: wFog };
+        const geladeira = { id: 'geladeira', name: 'Vão Geladeira', x0: wPia + wFog, x1: sumZones, w: wGel };
+
+        const prof = Math.min(W - 10, Math.max(40, state.profPedra));
+        const altPedra = Math.min(H - 50, Math.max(70, state.alturaPedra));
+        const espPedra = state.espessuraPedra;
+        const frontao = state.frontao;
+        const corredor = W - prof;
+
+        const cubaX1 = Math.min(wPia - 2, Math.max(state.cubaL + 2, wPia - state.cubaDistDir));
+        const cubaX0 = cubaX1 - state.cubaL;
+        const cubaCenterX = (cubaX0 + cubaX1) / 2;
+        const aguaX = cubaCenterX;
+        const aguaZ = Math.min(altPedra - espPedra - 5, Math.max(15, state.aguaZ));
+
+        const quadro = { x: 0, y0: 42, y1: 68, z0: 206, z1: 244 };
+
+        const modules = [];
+        const alerts = [];
+
+        if (state.showMoveis) {
+          const baseH = altPedra - espPedra;
+          modules.push({
+            id: 'balcao_aux',
+            kind: 'cabinet',
+            wall: 'principal',
+            name: 'Balcão Auxiliar 40 cm (1P, s/ tampo)',
+            ref: 'Madesa Nice (G24)',
+            x0: 4, x1: 44, y0: 0, y1: 52, z0: 0, z1: baseH,
+            doors: 1, drawers: 0, style: 'liso',
+            note: 'Posicionado à esquerda (X 4–44 cm) para liberar o vão livre de 2 portas sob a cuba à direita.'
+          });
+          modules.push({
+            id: 'balcao_pia',
+            kind: 'cabinet',
+            wall: 'principal',
+            name: 'Balcão Pia 120 cm (3G esq. + 2P dir., s/ tampo)',
+            ref: 'Madesa Nice (G24)',
+            x0: 44, x1: 164, y0: 0, y1: 52, z0: 0, z1: baseH,
+            doors: 2, drawers: 3, style: 'liso',
+            note: `3 gavetas à esquerda (X 44–84 cm) e vão de 2 portas (X 84–164 cm) livrando totalmente a cuba (${cubaX0}–${cubaX1} cm).`
+          });
+
+          const fogCenter = (fogao.x0 + fogao.x1) / 2;
+          const bfX0 = fogCenter - 40;
+          const bfX1 = fogCenter + 40;
+          modules.push({
+            id: 'balcao_forno',
+            kind: 'oven_base',
+            wall: 'principal',
+            name: 'Balcão Forno de Embutir 80 cm (c/ tampo)',
+            ref: 'Madesa Ágata/Glamy (Prof. 60 cm)',
+            x0: bfX0, x1: bfX1, y0: 0, y1: 60, z0: 0, z1: altPedra,
+            style: 'liso',
+            note: 'Nice padrão tem 52 cm; usa-se o módulo Ágata 60 cm (mesma paleta reta) p/ comportar forno + ventilação.'
+          });
+          modules.push({
+            id: 'cooktop_inducao',
+            kind: 'cooktop',
+            wall: 'principal',
+            name: 'Cooktop de Indução 4 Bocas (60×52 cm)',
+            ref: 'Eletrodoméstico (220V dedicado)',
+            x0: fogCenter - 30, x1: fogCenter + 30, y0: 4, y1: 56, z0: altPedra, z1: altPedra + 1.5,
+            note: 'Embutido no tampo; manter folga mínima inferior para exaustão da indução.'
+          });
+          modules.push({
+            id: 'forno_embutir',
+            kind: 'oven',
+            wall: 'principal',
+            name: 'Forno Elétrico de Embutir 60 cm',
+            ref: 'Eletrodoméstico (nicho ~59×59 cm)',
+            x0: fogCenter - 29.5, x1: fogCenter + 29.5, y0: 2, y1: 59, z0: 16, z1: 75,
+            note: 'Abaixo da indução; prever respiro traseiro e tomada 20A/220V fora da zona de calor.'
+          });
+
+          let leftBlockX = 0;
+          if (state.esqModo === 'esq_35_frente') {
+            leftBlockX = 36;
+            modules.push({
+              id: 'nicho_micro_esq',
+              kind: 'open_niche',
+              wall: 'esquerda',
+              name: 'Nicho Micro-ondas / Apoio 60 cm (Parede Esq.)',
+              ref: 'Peça isolada aberta (60×36×40 cm)',
+              x0: 0, x1: 36, y0: 0, y1: 60, z0: altPedra + 2, z1: altPedra + 42,
+              faceDir: '+x',
+              note: 'Aberto (sem porta) sobre a pedra, voltado para +X.'
+            });
+            modules.push({
+              id: 'canto_aberto_esq',
+              kind: 'open_shelf_left',
+              wall: 'esquerda',
+              name: 'Nicho Aberto Canto Esq. (Y 0–31 cm)',
+              ref: 'Prateleira canto 31×31×44 cm (s/ porta)',
+              x0: 0, x1: 31, y0: 0, y1: 31, z0: 132, z1: 176,
+              shelves: 2,
+              note: 'Aproveita o canto atrás do armário de giro sem criar conflito de portas.'
+            });
+            modules.push({
+              id: 'aereo_esq_inf',
+              kind: 'cabinet',
+              wall: 'esquerda',
+              name: 'Armário Lateral Esq. 35 cm Inferior (1P giro)',
+              ref: 'Módulo 35×31×44 cm (Y 33–68 cm)',
+              x0: 0, x1: 31, y0: 33, y1: 68, z0: 132, z1: 176,
+              doors: 1, faceDir: '+x', style: 'liso', hingeY: 68,
+              note: 'Posicionado à frente (Y 33–68 cm): porta abre livre no corredor sem bater no aéreo de trás (Y 0–31 cm).'
+            });
+            modules.push({
+              id: 'aereo_esq',
+              kind: 'cabinet',
+              wall: 'esquerda',
+              name: 'Armário Lateral Esq. 35 cm Superior (Recorte Quadro)',
+              ref: 'Módulo 35×31×66 cm (Y 33–68, Z 178–244)',
+              x0: 0, x1: 31, y0: 33, y1: 68, z0: 178, z1: 244,
+              doors: 1, faceDir: '+x', style: 'liso', hingeY: 68,
+              note: 'Alinhado no topo (244 cm); recorte no fundo (Y 42–68, Z 206–244 cm) dá acesso ao quadro ao abrir a porta.'
+            });
+          } else if (state.esqModo === 'esq_correr_60') {
+            leftBlockX = 36;
+            modules.push({
+              id: 'nicho_micro_esq',
+              kind: 'open_niche',
+              wall: 'esquerda',
+              name: 'Nicho Micro-ondas / Apoio 60 cm (Parede Esq.)',
+              ref: 'Peça isolada aberta (60×36×40 cm)',
+              x0: 0, x1: 36, y0: 0, y1: 60, z0: altPedra + 2, z1: altPedra + 42,
+              faceDir: '+x',
+              note: 'Aberto (sem porta) sobre a pedra, voltado para +X.'
+            });
+            modules.push({
+              id: 'aereo_esq',
+              kind: 'cabinet',
+              wall: 'esquerda',
+              name: 'Armário Lateral Esq. 60 cm (Portas de Correr)',
+              ref: 'Módulo 60×31×112 cm (Y 8–68, Z 132–244)',
+              x0: 0, x1: 31, y0: 8, y1: 68, z0: 132, z1: 244,
+              doors: 2, sliding: true, faceDir: '+x', style: 'liso',
+              note: 'Portas deslizantes não batem no aéreo de trás; fundo recortado em Y 42–68 / Z 206–244 cm p/ quadro elétrico.'
+            });
+          } else if (state.esqModo === 'esq_aberto_60') {
+            leftBlockX = 36;
+            modules.push({
+              id: 'nicho_micro_esq',
+              kind: 'open_niche',
+              wall: 'esquerda',
+              name: 'Nicho Micro-ondas / Apoio 60 cm (Parede Esq.)',
+              ref: 'Peça isolada aberta (60×36×40 cm)',
+              x0: 0, x1: 36, y0: 0, y1: 60, z0: altPedra + 2, z1: altPedra + 42,
+              faceDir: '+x',
+              note: 'Aberto sobre a pedra.'
+            });
+            modules.push({
+              id: 'aereo_esq',
+              kind: 'open_shelf_left',
+              wall: 'esquerda',
+              name: 'Estante / Nichos Abertos Esq. 60 cm (s/ porta)',
+              ref: 'Módulo aberto 60×31×112 cm (Y 8–68, Z 132–244)',
+              x0: 0, x1: 31, y0: 8, y1: 68, z0: 132, z1: 244,
+              shelves: 3,
+              note: 'Sem portas (zero colisão); prateleira superior recortada + tampa lateral/frontal p/ quadro elétrico.'
+            });
+          } else if (state.esqModo === 'esq_baixo_35') {
+            leftBlockX = 36;
+            modules.push({
+              id: 'nicho_micro_esq',
+              kind: 'open_niche',
+              wall: 'esquerda',
+              name: 'Nicho Micro-ondas / Apoio 60 cm (Parede Esq.)',
+              ref: 'Peça isolada aberta (60×36×40 cm)',
+              x0: 0, x1: 36, y0: 0, y1: 60, z0: altPedra + 2, z1: altPedra + 42,
+              faceDir: '+x',
+              note: 'Aberto sobre a pedra.'
+            });
+            modules.push({
+              id: 'aereo_esq',
+              kind: 'cabinet',
+              wall: 'esquerda',
+              name: 'Armário Lateral Esq. 35 cm Abaixo Quadro',
+              ref: 'Módulo 35×31×70 cm (Y 33–68, Z 132–202)',
+              x0: 0, x1: 31, y0: 33, y1: 68, z0: 132, z1: 202,
+              doors: 1, faceDir: '+x', style: 'liso', hingeY: 68,
+              note: 'Para 4 cm abaixo do quadro (Z 206 cm) e fica em Y 33–68 cm: zero recorte e zero colisão de porta.'
+            });
+          }
+
+          const aereoH = state.aereoAlt;
+          const tempH = state.nichoTemperos ? Math.max(18, state.tempAlt) : 0;
+          const tempP = state.nichoTemperos ? Math.max(12, state.tempProf) : 0;
+
+          const nichoZ0 = altPedra + 63;
+          const aereoZ0 = state.nichoTemperos ? (nichoZ0 + tempH + 2) : (altPedra + 64);
+          const aereoZ1 = aereoZ0 + aereoH;
+          if (aereoZ1 > H) {
+            alerts.push(`Aéreo principal atinge ${aereoZ1} cm, acima do pé-direito (${H} cm). Reduza altura do nicho ou do aéreo.`);
+          }
+
+          const mainX0 = state.esqModo === 'off' ? 42 : (leftBlockX > 0 ? 35 : 4);
+
+          if (state.esqModo === 'off') {
+            modules.push({
+              id: 'aereo_aux_40',
+              kind: 'cabinet',
+              wall: 'principal',
+              name: `Armário Aéreo 40 cm (1P lisa)`,
+              ref: `Madesa Nice (40×31×${aereoH} cm)`,
+              x0: 2, x1: 42, y0: 0, y1: 31, z0: aereoZ0, z1: aereoZ1,
+              doors: 1, style: 'liso',
+              note: 'Preenche o canto esquerdo quando não há armário na parede lateral.'
+            });
+          }
+
+          modules.push({
+            id: 'aereo_pia',
+            kind: 'cabinet',
+            wall: 'principal',
+            name: `Aéreo Principal 120 cm (${state.aereoEstilo === 'vidro' ? 'c/ Porta Vidro' : (state.aereoEstilo === 'misto' ? 'Vidro + Nicho' : '2P Lisas')})`,
+            ref: `Madesa Nice (${aereoH === 50 ? '120×31×50' : '120×31×66'} cm)`,
+            x0: mainX0, x1: mainX0 + 120, y0: 0, y1: 31, z0: aereoZ0, z1: aereoZ1,
+            doors: 2, style: state.aereoEstilo,
+            note: state.nichoTemperos ? `Elevado (Z ${aereoZ0}–${aereoZ1} cm) para liberar módulo aberto abaixo.` : `Altura padrão (Z ${aereoZ0}–${aereoZ1} cm).`
+          });
+
+          if (state.nichoTemperos) {
+            const tempX0 = state.esqModo === 'off' ? 2 : mainX0;
+            const tempW = state.esqModo === 'off' ? 160 : 120;
+            modules.push({
+              id: 'nicho_temperos',
+              kind: 'spice_rack',
+              wall: 'principal',
+              name: `Módulo Aberto Meia-Alt./Prof. (${tempW}×${tempP}×${tempH} cm)`,
+              ref: 'Prateleira/Nicho Temperos & Utensílios',
+              x0: tempX0, x1: tempX0 + tempW, y0: 0, y1: tempP, z0: nichoZ0, z1: nichoZ0 + tempH,
+              bays: tempW > 130 ? 4 : 3,
+              note: `Recuado (${tempP} cm de prof.) para não bater a cabeça na pia; substitui a prateleira de vidro atual.`
+            });
+          }
+
+          const minDepZ0 = altPedra + state.coifaAltura;
+          if (state.coifaTipo.startsWith('depurador_')) {
+            const depH = 12;
+            const useAereo80 = state.coifaTipo === 'depurador_80_aereo80' || state.coifaTipo === 'depurador_60_aereo80';
+            const depW = state.coifaTipo === 'depurador_80_aereo80' ? 80 : 60;
+            const aeFogW = useAereo80 ? 80 : 60;
+            const aeFogX0 = useAereo80 ? (geladeira.x0 - 80) : (fogCenter - 30);
+            const aeFogX1 = aeFogX0 + aeFogW;
+            const depX0 = state.coifaTipo === 'depurador_80_aereo80' ? aeFogX0 : (fogCenter - 30);
+            const depX1 = depX0 + depW;
+
+            let depZ0, depZ1, aeFogZ0, aeFogZ1;
+            if (aereoZ0 - depH >= minDepZ0) {
+              depZ1 = aereoZ0;
+              depZ0 = depZ1 - depH;
+              aeFogZ0 = aereoZ0;
+              aeFogZ1 = aereoZ1;
+            } else {
+              depZ0 = minDepZ0;
+              depZ1 = depZ0 + depH;
+              aeFogZ0 = depZ1;
+              aeFogZ1 = Math.max(depZ1 + 50, aereoZ1);
+            }
+
+            const gapAfterPia = aeFogX0 - (mainX0 + 120);
+            if (gapAfterPia >= 15) {
+              modules.push({
+                id: 'nicho_transicao_20',
+                kind: 'vertical_niche',
+                wall: 'principal',
+                name: `Nicho Vertical Aberto ${Math.round(gapAfterPia)} cm (3 prateleiras)`,
+                ref: `Módulo Complementar (${Math.round(gapAfterPia)}×31×${aereoH} cm)`,
+                x0: mainX0 + 120, x1: aeFogX0, y0: 0, y1: 31, z0: aereoZ0, z1: aereoZ1,
+                shelves: 3,
+                note: 'Fecha o encontro entre o aéreo da pia e o aéreo sobre o fogão, ideal para potes/utensílios.'
+              });
+            }
+
+            modules.push({
+              id: 'depurador',
+              kind: 'depurador',
+              wall: 'principal',
+              name: `Depurador Slim ${depW} cm (Recirculação)`,
+              ref: `Slim ${depW}×48×12 cm (sem duto/chaminé)`,
+              x0: depX0, x1: depX1, y0: 0, y1: 48, z0: depZ0, z1: depZ1,
+              note: `Instalado a ${depZ0 - altPedra} cm do cooktop de indução; filtro de carvão dispensa furo/duto no armário.`
+            });
+
+            modules.push({
+              id: 'aereo_fogao',
+              kind: 'cabinet',
+              wall: 'principal',
+              name: `Armário Aéreo sobre Fogão ${aeFogW} cm (2P Lisas)`,
+              ref: `Madesa Nice (${aeFogW}×31×${Math.round(aeFogZ1 - aeFogZ0)} cm)`,
+              x0: aeFogX0, x1: aeFogX1, y0: 0, y1: 31, z0: aeFogZ0, z1: aeFogZ1,
+              doors: 2, style: 'liso',
+              note: `100% útil para armazenamento (sem tubo de chaminé); alinhado ao topo (${aeFogZ1} cm) com a geladeira.`
+            });
+          } else {
+            const cw = 60;
+            modules.push({
+              id: 'coifa',
+              kind: 'hood_wall',
+              wall: 'principal',
+              name: `Coifa de Parede ${cw} cm (Chaminé Inox)`,
+              ref: `Pirâmide/Vidro reto ${cw}×48 cm`,
+              x0: fogCenter - cw / 2, x1: fogCenter + cw / 2, y0: 0, y1: 48, z0: minDepZ0, z1: H,
+              note: `Instalada a ${state.coifaAltura} cm do cooktop de indução; ocupa a altura acima do fogão.`
+            });
+          }
+
+          const gelCenter = (geladeira.x0 + geladeira.x1) / 2;
+          const gelH = state.gelAlt;
+          modules.push({
+            id: 'geladeira_eq',
+            kind: 'fridge',
+            wall: 'principal',
+            name: `Geladeira (Vão ${geladeira.w} cm)`,
+            ref: `Referência 70×66×${gelH} cm`,
+            x0: gelCenter - 35, x1: gelCenter + 35, y0: 2, y1: 68, z0: 0, z1: gelH,
+            note: 'Deixar 5 cm de folga lateral para abertura da porta.'
+          });
+
+          const aeGelZ1 = Math.min(H - 2, Math.max(gelH + 15 + 33, aereoZ1));
+          const aeGelZ0 = aeGelZ1 - 33;
+          modules.push({
+            id: 'aereo_geladeira',
+            kind: 'cabinet',
+            wall: 'principal',
+            name: 'Aéreo Geladeira 80 cm (1P Basculante)',
+            ref: 'Madesa Nice (80×31×33 cm)',
+            x0: geladeira.x0, x1: geladeira.x1, y0: 0, y1: 31, z0: aeGelZ0, z1: aeGelZ1,
+            doors: 1, basculante: true, style: 'liso',
+            note: `Respiro acima da geladeira: ${aeGelZ0 - gelH} cm (mín. recomendado 12–15 cm).`
+          });
+          if (aeGelZ0 - gelH < 12) {
+            alerts.push(`Pouco respiro acima da geladeira (${aeGelZ0 - gelH} cm). Recomendado mínimo 12–15 cm.`);
+          }
+        }
+
+        if (L !== sumZones) {
+          alerts.push(`Soma das zonas (${sumZones} cm) difere do comprimento (${L} cm).`);
+        }
+
+        return {
+          L, W, H, sumZones,
+          pia, fogao, geladeira,
+          prof, altPedra, espPedra, frontao, corredor,
+          cubaX0, cubaX1, cubaCenterX, cubaL: state.cubaL, cubaP: state.cubaP,
+          aguaX, aguaZ, quadro,
+          modules, alerts
+        };
+      }
+
+      function applyPreset(p) {
+        activePreset = p;
+        if (p === 'nice_completo') {
+          state.showMoveis = true;
+          state.esqModo = 'esq_35_frente';
+          state.aereoAlt = 66;
+          state.aereoEstilo = 'liso';
+          state.nichoTemperos = true;
+          state.coifaTipo = 'depurador_80_aereo80';
+        } else if (p === 'nice_misto') {
+          state.showMoveis = true;
+          state.esqModo = 'esq_35_frente';
+          state.aereoAlt = 66;
+          state.aereoEstilo = 'misto';
+          state.nichoTemperos = true;
+          state.coifaTipo = 'depurador_80_aereo80';
+        } else if (p === 'nice_cheia') {
+          state.showMoveis = true;
+          state.esqModo = 'off';
+          state.aereoAlt = 66;
+          state.aereoEstilo = 'vidro';
+          state.nichoTemperos = true;
+          state.coifaTipo = 'depurador_60_aereo80';
+        } else if (p === 'ambiente') {
+          state.showMoveis = false;
+        }
+        syncInputsFromState();
+        renderAll();
+      }
+
+      function syncInputsFromState() {
+        $('inp-cor').value = state.corNice;
+        $('inp-esq-modo').value = state.esqModo;
+        $('inp-aereo-alt').value = String(state.aereoAlt);
+        $('inp-aereo-estilo').value = state.aereoEstilo;
+        $('inp-nicho-temperos').checked = state.nichoTemperos;
+        $('temperos-fields').classList.toggle('hidden', !state.nichoTemperos);
+        $('inp-temp-alt').value = state.tempAlt;
+        $('inp-temp-prof').value = state.tempProf;
+        $('inp-coifa').value = state.coifaTipo;
+        $('inp-coifa-h').value = state.coifaAltura;
+        $('inp-gel-alt').value = state.gelAlt;
+
+        $('inp-comprimento').value = state.comprimento;
+        $('inp-largura').value = state.largura;
+        $('inp-pedireito').value = state.peDireito;
+        $('inp-pedra').value = state.pedraPia;
+        $('inp-fogao').value = state.vaoFogao;
+        $('inp-geladeira').value = state.vaoGeladeira;
+        $('inp-prof-pedra').value = state.profPedra;
+        $('inp-alt-pedra').value = state.alturaPedra;
+        $('inp-cuba-l').value = state.cubaL;
+        $('inp-cuba-dir').value = state.cubaDistDir;
+
+        $('tog-moveis').checked = state.showMoveis;
+        $('tog-cotas').checked = state.showCotas;
+        $('tog-grade').checked = state.showGrade;
+        $('tog-infra').checked = state.showInfra;
+        $('tog-mesa').checked = state.mesaOposta;
+        $('inp-snap').checked = state.snapRuler;
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          const on = btn.dataset.preset === activePreset;
+          btn.className = on
+            ? 'preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)]';
+        });
+      }
+
+      function updateKPIsAndCatalog(lay) {
+        const aePia = lay.modules.find(m => m.id === 'aereo_pia');
+        const aeAux = lay.modules.find(m => m.id === 'aereo_aux_40');
+        const nicho20 = lay.modules.find(m => m.id === 'nicho_transicao_20');
+        const aeFog = lay.modules.find(m => m.id === 'aereo_fogao');
+        const aeGel = lay.modules.find(m => m.id === 'aereo_geladeira');
+        const aeEsq = lay.modules.find(m => m.id === 'aereo_esq');
+        const dep = lay.modules.find(m => m.id === 'depurador');
+
+        if (state.showMoveis) {
+          $('kpi-inf').textContent = '160 + 80 + 70 cm';
+          $('kpi-inf-sub').textContent = 'Pia (40+120) + Forno + Gelad.';
+          const wList = [];
+          if (aeEsq) wList.push(`${Math.round(aeEsq.y1 - aeEsq.y0)}E`);
+          if (aeAux) wList.push('40');
+          if (aePia) wList.push('120');
+          if (nicho20) wList.push(`${Math.round(nicho20.x1 - nicho20.x0)}`);
+          if (aeFog) wList.push(`${Math.round(aeFog.x1 - aeFog.x0)}F`);
+          if (aeGel) wList.push('80');
+          $('kpi-sup').textContent = wList.join(' + ');
+          $('kpi-sup-sub').textContent = aePia ? `Topo ${aePia.z1} cm` : '';
+          const piaFree = state.nichoTemperos ? 63 : (aePia ? aePia.z0 - lay.altPedra : 64);
+          const fogFree = dep ? (dep.z0 - lay.altPedra) : state.coifaAltura;
+          $('kpi-clear').textContent = `${piaFree} / ${fogFree} cm`;
+        } else {
+          $('kpi-inf').textContent = 'Sem móveis';
+          $('kpi-inf-sub').textContent = `${lay.pia.w} + ${lay.fogao.w} + ${lay.geladeira.w} cm`;
+          $('kpi-sup').textContent = '255 + 80 cm';
+          $('kpi-sup-sub').textContent = 'Vão superior livre';
+          $('kpi-clear').textContent = 'Livre';
+        }
+
+        $('kpi-corridor').textContent = `${lay.corredor} cm`;
+        const cBadge = $('kpi-corridor-badge');
+        if (lay.corredor >= 90) {
+          cBadge.textContent = 'Confortável';
+          cBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--success)] text-[var(--primary-foreground)]';
+        } else if (lay.corredor >= 80) {
+          cBadge.textContent = 'Atenção';
+          cBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--warning)] text-[var(--primary-foreground)]';
+        } else {
+          cBadge.textContent = 'Apertado';
+          cBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--error)] text-[var(--primary-foreground)]';
+        }
+
+        const hasAlert = lay.alerts.length > 0;
+        $('alert-badge').classList.toggle('hidden', !hasAlert);
+        $('tech-alert-text').textContent = hasAlert
+          ? lay.alerts[0]
+          : (state.showMoveis ? 'Portas sem colisão com o aéreo traseiro (Y 0–31 cm) e acesso ao quadro elétrico garantido.' : 'Modo só ambiente ativo.');
+        $('tech-alert-text').className = hasAlert
+          ? 'text-xs font-medium text-[var(--warning)]'
+          : 'text-xs font-medium text-[var(--muted-foreground)]';
+
+        const T = getThemeColors();
+        const mod = lay.modules.find(m => m.id === selectedItemId);
+        if (mod) {
+          $('inspector-dot').style.background = (mod.kind === 'spice_rack' || mod.kind === 'vertical_niche') ? T.c6 : (mod.kind.startsWith('hood') || mod.kind === 'depurador' || mod.kind === 'cooktop' || mod.kind === 'oven' || mod.kind === 'oven_base' ? T.c2 : T.c1);
+          $('inspector-title').textContent = `${mod.name} — ${mod.ref}`;
+          $('inspector-desc').textContent = `X: ${mod.x0}→${mod.x1} (${mod.x1 - mod.x0}L) • P: ${mod.y1 - mod.y0} cm • Z: ${mod.z0}→${mod.z1} (${mod.z1 - mod.z0}A) • ${mod.note}`;
+        } else {
+          $('inspector-dot').style.background = T.c1;
+          $('inspector-title').textContent = 'Pedra Existente (Granito Preto)';
+          $('inspector-desc').textContent = `X: 0 → ${lay.pia.w} cm • Prof: ${lay.prof} cm • Alt: ${lay.altPedra} cm • Cuba ${lay.cubaL} cm em X=${lay.cubaX0}–${lay.cubaX1} cm (${state.cubaDistDir} cm da dir.)`;
+        }
+
+        const tbody = $('bom-tbody');
+        tbody.innerHTML = '';
+        $('bom-count').textContent = `${lay.modules.length} itens`;
+        lay.modules.forEach((m) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-[var(--content)] cursor-pointer';
+          tr.innerHTML = `
+            <td class="py-2 pr-3 font-medium text-[var(--foreground)]">${m.name}</td>
+            <td class="py-2 px-3 text-[var(--muted-foreground)]">${m.ref}</td>
+            <td class="py-2 px-3 font-mono tabular-nums">${Math.round(m.x1 - m.x0)} × ${Math.round(m.y1 - m.y0)} × ${Math.round(m.z1 - m.z0)} cm</td>
+            <td class="py-2 px-3 font-mono tabular-nums">X ${m.x0}–${m.x1} / Z ${m.z0}–${m.z1}</td>
+            <td class="py-2 pl-3 text-[var(--muted-foreground)]">${m.note}</td>
+          `;
+          tr.addEventListener('click', () => {
+            selectedItemId = m.id;
+            updateKPIsAndCatalog(lay);
+          });
+          tbody.appendChild(tr);
+        });
+
+        const chk = $('tech-checklist');
+        const list = [
+          `<strong>Cuba da Pia (${lay.cubaL} cm, ${state.cubaDistDir} cm da borda direita):</strong> posicionada em <strong>X ${lay.cubaX0}–${lay.cubaX1} cm</strong> (centro ${lay.cubaCenterX} cm). Ao colocar o Balcão Auxiliar 40 cm à esquerda (4–44 cm) e as 3 gavetas do Balcão 120 cm em X 44–84 cm, toda a cuba e o sifão ficam livres dentro do vão de 2 portas (84–164 cm).`,
+          `<strong>Armário Parede Esquerda sem colisão de porta:</strong> como os aéreos da parede principal avançam <strong>31 cm</strong> (Y 0–31 cm), o módulo lateral com porta de giro fica em <strong>Y 33–68 cm</strong> (35 cm à frente) — ou em <strong>60 cm com portas de correr / nichos abertos</strong>. Na porta esquerda do Aéreo Pia 120 cm (X 35 cm), usar limitador de abertura 90° para não tocar o módulo lateral.`,
+          `<strong>Quadro Elétrico (Parede Esquerda — Z 206–244 cm, Y 42–68 cm):</strong> tem 26×38 cm e alinha exatamente no topo de 244 cm. O acesso pode ser feito por recorte no fundo do módulo 35 cm (abrindo a porta), porta de correr ou caixa com tampa lateral no módulo aberto.`,
+          `<strong>Depurador Slim + Armário Aéreo 80 cm + Nicho 20 cm:</strong> ao trocar a coifa com chaminé pelo depurador slim (recirculação, sem duto), ganha-se um <strong>Aéreo Nice 80 cm</strong> inteiro sobre o fogão + <strong>Nicho Vertical 20 cm</strong> fechando a parede contínua até a geladeira.`,
+          `<strong>Indução + Forno de Embutir (87 cm):</strong> balcões Nice têm 52 cm de profundidade. Para o forno de embutir (exige ~58–60 cm), o projeto combina o <strong>Balcão Forno 80×60 cm Madesa Ágata/Glamy</strong> na mesma estética limpa e cor.`,
+          `<strong>Circuito Elétrico:</strong> cooktop de indução + forno elétrico exigem alimentação <strong>220V</strong> com disjuntores independentes e ventilação traseira/frontal no nicho.`,
+          `<strong>Módulo Aberto Meia-Altura/Profundidade:</strong> com ${state.tempProf} cm de profundidade e ${state.tempAlt} cm de altura abaixo do aéreo elevado, libera espaço diário de temperos/potes sem avançar sobre a cuba/torneira.`,
+          `<strong>Mesa Meia-Lua Oposta (Fotos 1 e 2):</strong> ocupa ~40 cm da parede oposta na metade direita; manter circulação livre sem abrir portas de balcão exatamente onde ficam as banquetas.`
+        ];
+        if (lay.alerts.length) {
+          lay.alerts.forEach(a => list.unshift(`<span class="text-[var(--warning)] font-semibold">⚠ ${a}</span>`));
+        }
+        chk.innerHTML = list.map(t => `<li class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)]">${t}</li>`).join('');
+      }
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function el(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+          }
+        }
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function addHatchDefs(svg, T) {
+        const defs = el('defs');
+        const pat = el('pattern', { id: svg.id + '-hatch', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+        pat.appendChild(el('rect', { width: 8, height: 8, fill: hexOrColorWithAlpha(T.muted, 0.14) }));
+        pat.appendChild(el('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: hexOrColorWithAlpha(T.muted, 0.45), 'stroke-width': 1.5 }));
+        defs.appendChild(pat);
+        svg.appendChild(defs);
+      }
+
+      function drawDimH(parent, x1, x2, y, label, T, opts = {}) {
+        const color = opts.color || T.fg;
+        const tick = 5;
+        const textDy = opts.above !== false ? -7 : 16;
+        const g = el('g');
+        if (opts.extFromY !== undefined) {
+          g.appendChild(el('line', { x1, y1: opts.extFromY, x2: x1, y2: y, stroke: hexOrColorWithAlpha(color, 0.3), 'stroke-width': 1, 'stroke-dasharray': '3,3' }));
+          g.appendChild(el('line', { x1: x2, y1: opts.extFromY, x2: x2, y2: y, stroke: hexOrColorWithAlpha(color, 0.3), 'stroke-width': 1, 'stroke-dasharray': '3,3' }));
+        }
+        g.appendChild(el('line', { x1, y1: y, x2, y2: y, stroke: color, 'stroke-width': 1.3 }));
+        g.appendChild(el('line', { x1, y1: y - tick, x2: x1, y2: y + tick, stroke: color, 'stroke-width': 1.5 }));
+        g.appendChild(el('line', { x1: x2, y1: y - tick, x2: x2, y2: y + tick, stroke: color, 'stroke-width': 1.5 }));
+        const mid = (x1 + x2) / 2;
+        const lblW = Math.max(42, label.length * 7.4 + 10);
+        g.appendChild(el('rect', { x: mid - lblW / 2, y: y + textDy - 12, width: lblW, height: 16, rx: 4, fill: T.bg, opacity: 0.92 }));
+        g.appendChild(el('text', {
+          x: mid, y: y + textDy, 'text-anchor': 'middle', fill: color, 'font-size': 12,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace', 'font-weight': opts.bold ? '700' : '600'
+        }, label));
+        parent.appendChild(g);
+      }
+
+      function drawDimV(parent, y1, y2, x, label, T, opts = {}) {
+        const color = opts.color || T.fg;
+        const tick = 5;
+        const side = opts.side || 'left';
+        const g = el('g');
+        if (opts.extFromX !== undefined) {
+          g.appendChild(el('line', { x1: opts.extFromX, y1, x2: x, y2: y1, stroke: hexOrColorWithAlpha(color, 0.3), 'stroke-width': 1, 'stroke-dasharray': '3,3' }));
+          g.appendChild(el('line', { x1: opts.extFromX, y1: y2, x2: x, y2: y2, stroke: hexOrColorWithAlpha(color, 0.3), 'stroke-width': 1, 'stroke-dasharray': '3,3' }));
+        }
+        g.appendChild(el('line', { x1: x, y1, x2: x, y2, stroke: color, 'stroke-width': 1.3 }));
+        g.appendChild(el('line', { x1: x - tick, y1, x2: x + tick, y2: y1, stroke: color, 'stroke-width': 1.5 }));
+        g.appendChild(el('line', { x1: x - tick, y1: y2, x2: x + tick, y2: y2, stroke: color, 'stroke-width': 1.5 }));
+        const mid = (y1 + y2) / 2;
+        const tx = side === 'left' ? x - 8 : x + 8;
+        const anchor = side === 'left' ? 'end' : 'start';
+        const lblW = Math.max(42, label.length * 7.4 + 8);
+        const rx = side === 'left' ? tx - lblW + 3 : tx - 3;
+        g.appendChild(el('rect', { x: rx, y: mid - 9, width: lblW, height: 17, rx: 4, fill: T.bg, opacity: 0.92 }));
+        g.appendChild(el('text', {
+          x: tx, y: mid + 4, 'text-anchor': anchor, fill: color, 'font-size': 12,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace', 'font-weight': opts.bold ? '700' : '600'
+        }, label));
+        parent.appendChild(g);
+      }
+
+      const viewTransforms = {};
+      function attachSvgInteraction(svgId, viewName) {
+        const svg = $(svgId);
+        svg.addEventListener('pointermove', (e) => {
+          if (!rulerMode || rulerPoints[viewName].length !== 1) return;
+          const pt = clientToRoomCm(svg, e, viewName);
+          if (pt) { rulerHover[viewName] = pt; renderSingle2D(viewName); }
+        });
+        svg.addEventListener('pointerleave', () => {
+          if (rulerHover[viewName]) { rulerHover[viewName] = null; renderSingle2D(viewName); }
+        });
+        svg.addEventListener('click', (e) => {
+          if (!rulerMode) return;
+          const pt = clientToRoomCm(svg, e, viewName);
+          if (!pt) return;
+          const arr = rulerPoints[viewName];
+          if (arr.length >= 2) rulerPoints[viewName] = [pt];
+          else arr.push(pt);
+          updateRulerReadout(viewName);
+          renderSingle2D(viewName);
+        });
+      }
+
+      function clientToRoomCm(svg, evt, viewName) {
+        const tr = viewTransforms[viewName];
+        if (!tr) return null;
+        let svgX, svgY;
+        const ctm = svg.getScreenCTM();
+        if (ctm) {
+          const p = svg.createSVGPoint();
+          p.x = evt.clientX; p.y = evt.clientY;
+          const local = p.matrixTransform(ctm.inverse());
+          svgX = local.x; svgY = local.y;
+        } else {
+          const r = svg.getBoundingClientRect();
+          const vb = svg.viewBox.baseVal;
+          svgX = ((evt.clientX - r.left) / r.width) * vb.width;
+          svgY = ((evt.clientY - r.top) / r.height) * vb.height;
+        }
+        let u = (svgX - tr.ox) / tr.s;
+        let v = tr.invertV ? (tr.oy + tr.hPx - svgY) / tr.s : (svgY - tr.oy) / tr.s;
+        u = state.snapRuler ? Math.round(u / 5) * 5 : Math.round(u);
+        v = state.snapRuler ? Math.round(v / 5) * 5 : Math.round(v);
+        return { u, v };
+      }
+
+      function updateRulerReadout(viewName) {
+        const arr = rulerPoints[viewName];
+        const out = $('ruler-readout');
+        if (!rulerMode) { out.textContent = 'Clique em um módulo ou zona para detalhes'; return; }
+        if (arr.length === 0) out.textContent = 'Régua ativa: clique no 1º ponto na vista 2D';
+        else if (arr.length === 1) out.textContent = `Início (${arr[0].u}, ${arr[0].v}) cm — clique no 2º ponto`;
+        else {
+          const dx = Math.abs(arr[1].u - arr[0].u);
+          const dy = Math.abs(arr[1].v - arr[0].v);
+          out.textContent = `Medição: ${Math.hypot(dx, dy).toFixed(1)} cm (Δ${dx}, Δ${dy} cm)`;
+        }
+      }
+
+      function drawRulerOverlay(svg, viewName, T) {
+        const tr = viewTransforms[viewName];
+        const pts = rulerPoints[viewName];
+        if (!tr || !pts.length) return;
+        const toPx = (p) => ({ x: tr.ox + p.u * tr.s, y: tr.invertV ? tr.oy + tr.hPx - p.v * tr.s : tr.oy + p.v * tr.s });
+        const p1 = pts[0], p2 = pts[1] || rulerHover[viewName];
+        const px1 = toPx(p1);
+        const g = el('g', { 'pointer-events': 'none' });
+        g.appendChild(el('circle', { cx: px1.x, cy: px1.y, r: 4.5, fill: T.error, stroke: T.bg, 'stroke-width': 1.5 }));
+        if (p2) {
+          const px2 = toPx(p2);
+          g.appendChild(el('line', { x1: px1.x, y1: px1.y, x2: px2.x, y2: px2.y, stroke: T.error, 'stroke-width': 2, 'stroke-dasharray': pts.length === 1 ? '5,4' : undefined }));
+          g.appendChild(el('circle', { cx: px2.x, cy: px2.y, r: 4.5, fill: T.error, stroke: T.bg, 'stroke-width': 1.5 }));
+          const dx = Math.abs(p2.u - p1.u), dy = Math.abs(p2.v - p1.v);
+          const txt = `${Math.hypot(dx, dy).toFixed(1)} cm (Δ${dx}, Δ${dy})`;
+          const mx = (px1.x + px2.x) / 2, my = (px1.y + px2.y) / 2 - 12;
+          const bw = Math.max(96, txt.length * 7.2 + 12);
+          g.appendChild(el('rect', { x: mx - bw / 2, y: my - 13, width: bw, height: 18, rx: 4, fill: T.error }));
+          g.appendChild(el('text', { x: mx, y: my, 'text-anchor': 'middle', fill: '#fff', 'font-size': 12, 'font-family': 'ui-monospace, monospace', 'font-weight': '700' }, txt));
+        }
+        svg.appendChild(g);
+      }
+
+      function renderElevacao(lay, T, PAL) {
+        const svg = $('svg-elevacao');
+        svg.innerHTML = '';
+        addHatchDefs(svg, T);
+
+        const vbW = 800, vbH = 500;
+        const padL = 95, padR = 95, padT = 85, padB = 75;
+        const availW = vbW - padL - padR, availH = vbH - padT - padB;
+        const s = Math.min(availW / Math.max(lay.L, lay.sumZones), availH / lay.H);
+        const ox = padL + (availW - lay.L * s) / 2;
+        const oy = padT + (availH - lay.H * s) / 2;
+        const wPx = lay.L * s, hPx = lay.H * s;
+        const zToY = (z) => oy + hPx - z * s;
+        viewTransforms.elevacao = { ox, oy, s, wPx, hPx, invertV: true };
+
+        svg.appendChild(el('rect', { x: ox, y: oy, width: wPx, height: hPx, fill: T.content, stroke: T.fg, 'stroke-width': 1.8 }));
+        svg.appendChild(el('rect', { x: ox - 12, y: oy + hPx, width: wPx + 24, height: 10, fill: `url(#${svg.id}-hatch)`, stroke: T.muted, 'stroke-width': 1 }));
+
+        if (state.showGrade) {
+          const gg = el('g');
+          for (let gx = 10; gx < lay.L; gx += 10) {
+            const m = gx % 50 === 0;
+            gg.appendChild(el('line', { x1: ox + gx * s, y1: oy, x2: ox + gx * s, y2: oy + hPx, stroke: hexOrColorWithAlpha(T.muted, m ? 0.22 : 0.08), 'stroke-width': m ? 1 : 0.7 }));
+          }
+          for (let gz = 10; gz < lay.H; gz += 10) {
+            const m = gz % 50 === 0;
+            gg.appendChild(el('line', { x1: ox, y1: zToY(gz), x2: ox + wPx, y2: zToY(gz), stroke: hexOrColorWithAlpha(T.muted, m ? 0.22 : 0.08), 'stroke-width': m ? 1 : 0.7 }));
+          }
+          svg.appendChild(gg);
+        }
+
+        [lay.pia, lay.fogao, lay.geladeira].forEach((z) => {
+          svg.appendChild(el('line', {
+            x1: ox + z.x1 * s, y1: oy, x2: ox + z.x1 * s, y2: oy + hPx,
+            stroke: hexOrColorWithAlpha(T.muted, 0.35), 'stroke-width': 1, 'stroke-dasharray': '4,4'
+          }));
+        });
+
+        if (state.showInfra) {
+          svg.appendChild(el('circle', { cx: ox + lay.aguaX * s, cy: zToY(lay.aguaZ), r: 5, fill: T.c4, stroke: T.bg, 'stroke-width': 1.5 }));
+          if (state.quadroEletrico) {
+            svg.appendChild(el('rect', {
+              x: ox + 1, y: zToY(lay.quadro.z1), width: 6, height: (lay.quadro.z1 - lay.quadro.z0) * s,
+              fill: T.warning, opacity: 0.75
+            }));
+          }
+        }
+
+        if (state.showMoveis) {
+          lay.modules.forEach((m) => {
+            const rx = ox + m.x0 * s;
+            const rw = (m.x1 - m.x0) * s;
+            const ry = zToY(m.z1);
+            const rh = (m.z1 - m.z0) * s;
+            const isSel = selectedItemId === m.id;
+            const g = el('g', { class: 'cursor-pointer' });
+            g.addEventListener('click', () => { if (!rulerMode) { selectedItemId = m.id; renderAll(); } });
+
+            if (m.wall === 'esquerda') {
+              g.appendChild(el('rect', {
+                x: rx, y: ry, width: rw, height: rh,
+                fill: (m.kind === 'open_niche' || m.kind === 'open_shelf_left') ? PAL.openWood : PAL.doorSide,
+                stroke: isSel ? T.primary : PAL.groove, 'stroke-width': isSel ? 2.4 : 1.3
+              }));
+              if (m.kind === 'open_niche') {
+                g.appendChild(el('rect', { x: rx + 3, y: ry + 3, width: Math.max(4, rw - 5), height: Math.max(4, rh - 6), fill: hexOrColorWithAlpha(T.bg, 0.45), stroke: PAL.groove, 'stroke-width': 0.9 }));
+              } else if (m.kind === 'open_shelf_left') {
+                for (let sh = 1; sh < (m.shelves || 2); sh++) {
+                  const sy = ry + (rh / (m.shelves || 2)) * sh;
+                  g.appendChild(el('line', { x1: rx, y1: sy, x2: rx + rw, y2: sy, stroke: PAL.groove, 'stroke-width': 1.2 }));
+                }
+              }
+              g.appendChild(el('text', {
+                x: rx + rw / 2, y: ry + rh / 2 + 4, 'text-anchor': 'middle',
+                fill: T.fg, 'font-size': 12, 'font-weight': '600', 'pointer-events': 'none'
+              }, m.kind === 'open_niche' ? 'Nicho' : (m.kind === 'open_shelf_left' ? 'Aberto' : 'Esq.')));
+            } else if (m.kind === 'cabinet' || m.kind === 'oven_base') {
+              g.appendChild(el('rect', {
+                x: rx, y: ry, width: rw, height: rh,
+                fill: PAL.doorFront, stroke: isSel ? T.primary : PAL.groove, 'stroke-width': isSel ? 2.5 : 1.4
+              }));
+              if (m.id === 'balcao_pia') {
+                const gw = rw * 0.34;
+                const dw = rw - gw;
+                g.appendChild(el('line', { x1: rx + gw, y1: ry, x2: rx + gw, y2: ry + rh, stroke: PAL.groove, 'stroke-width': 1.2 }));
+                g.appendChild(el('line', { x1: rx + gw + dw / 2, y1: ry, x2: rx + gw + dw / 2, y2: ry + rh, stroke: PAL.groove, 'stroke-width': 1 }));
+                for (let i = 1; i <= 2; i++) {
+                  g.appendChild(el('line', { x1: rx, y1: ry + (rh / 3) * i, x2: rx + gw, y2: ry + (rh / 3) * i, stroke: PAL.groove, 'stroke-width': 1 }));
+                }
+                g.appendChild(el('line', { x1: rx + 3, y1: ry + 3, x2: rx + rw - 3, y2: ry + 3, stroke: PAL.groove, 'stroke-width': 2.2 }));
+              } else if (m.kind === 'cabinet') {
+                if (m.style === 'vidro' || m.style === 'misto') {
+                  const glassW = m.style === 'misto' ? rw * 0.65 : rw;
+                  g.appendChild(el('rect', { x: rx + 2, y: ry + 2, width: glassW - 4, height: rh - 4, fill: PAL.glass, stroke: PAL.groove, 'stroke-width': 1 }));
+                  g.appendChild(el('line', { x1: rx + 8, y1: ry + rh - 8, x2: rx + glassW * 0.45, y2: ry + 8, stroke: '#ffffff', opacity: 0.28, 'stroke-width': 2 }));
+                  if (m.style === 'misto') {
+                    g.appendChild(el('rect', { x: rx + glassW, y: ry, width: rw - glassW, height: rh, fill: PAL.openWood, stroke: PAL.groove, 'stroke-width': 1 }));
+                    g.appendChild(el('line', { x1: rx + glassW, y1: ry + rh / 2, x2: rx + rw, y2: ry + rh / 2, stroke: PAL.groove, 'stroke-width': 1 }));
+                  }
+                }
+                if (m.doors === 2 && m.style !== 'misto') {
+                  g.appendChild(el('line', { x1: rx + rw / 2, y1: ry, x2: rx + rw / 2, y2: ry + rh, stroke: PAL.groove, 'stroke-width': 1 }));
+                }
+                g.appendChild(el('line', { x1: rx + 3, y1: ry + rh - 3, x2: rx + rw - 3, y2: ry + rh - 3, stroke: PAL.groove, 'stroke-width': 2 }));
+              }
+              if (m.kind === 'oven_base') {
+                g.appendChild(el('rect', { x: rx, y: ry, width: rw, height: 4 * s, fill: PAL.body, stroke: PAL.groove, 'stroke-width': 1 }));
+              }
+              const lbl = m.id === 'aereo_pia' ? `Aéreo ${Math.round(m.x1 - m.x0)}×${Math.round(m.z1 - m.z0)}`
+                : (m.id === 'aereo_fogao' ? `Fogão ${Math.round(m.x1 - m.x0)}×${Math.round(m.z1 - m.z0)}`
+                : (m.id === 'aereo_geladeira' ? 'Bascul. 80×33'
+                : (m.id === 'balcao_pia' ? 'Pia 120' : (m.id === 'balcao_aux' ? 'Aux 40' : (m.id === 'aereo_aux_40' ? '40' : '')))));
+              if (lbl) {
+                g.appendChild(el('text', {
+                  x: rx + rw / 2, y: ry + rh / 2 + 4, 'text-anchor': 'middle',
+                  fill: '#ffffff', 'font-size': 12, 'font-weight': '700', 'pointer-events': 'none'
+                }, lbl));
+              }
+            } else if (m.kind === 'vertical_niche') {
+              g.appendChild(el('rect', {
+                x: rx, y: ry, width: rw, height: rh,
+                fill: PAL.openWood, stroke: isSel ? T.primary : PAL.groove, 'stroke-width': isSel ? 2.4 : 1.4
+              }));
+              for (let sh = 1; sh < m.shelves; sh++) {
+                const sy = ry + (rh / m.shelves) * sh;
+                g.appendChild(el('line', { x1: rx, y1: sy, x2: rx + rw, y2: sy, stroke: PAL.groove, 'stroke-width': 1.2 }));
+              }
+              g.appendChild(el('text', {
+                x: rx + rw / 2, y: ry + rh / 2 + 4, 'text-anchor': 'middle',
+                fill: '#ffffff', 'font-size': 12, 'font-weight': '700', 'pointer-events': 'none'
+              }, `${Math.round(m.x1 - m.x0)}`));
+            } else if (m.kind === 'depurador') {
+              g.appendChild(el('rect', {
+                x: rx, y: ry, width: rw, height: rh, rx: 2,
+                fill: '#cbd5e1', stroke: isSel ? T.primary : '#475569', 'stroke-width': isSel ? 2.2 : 1.3
+              }));
+              g.appendChild(el('line', { x1: rx + 6, y1: ry + rh - 3, x2: rx + rw - 6, y2: ry + rh - 3, stroke: '#334155', 'stroke-width': 2 }));
+              g.appendChild(el('text', {
+                x: rx + rw / 2, y: ry + rh / 2 + 4, 'text-anchor': 'middle',
+                fill: '#0f172a', 'font-size': 12, 'font-weight': '700', 'pointer-events': 'none'
+              }, `Depur. ${Math.round(m.x1 - m.x0)}`));
+            } else if (m.kind === 'spice_rack') {
+              g.appendChild(el('rect', {
+                x: rx, y: ry, width: rw, height: rh,
+                fill: PAL.openWood, stroke: isSel ? T.primary : PAL.groove, 'stroke-width': isSel ? 2.4 : 1.4
+              }));
+              for (let b = 1; b < m.bays; b++) {
+                const bx = rx + (rw / m.bays) * b;
+                g.appendChild(el('line', { x1: bx, y1: ry, x2: bx, y2: ry + rh, stroke: PAL.groove, 'stroke-width': 1.2 }));
+              }
+              g.appendChild(el('text', {
+                x: rx + rw / 2, y: ry + rh / 2 + 4, 'text-anchor': 'middle',
+                fill: '#ffffff', 'font-size': 12, 'font-weight': '700', 'pointer-events': 'none'
+              }, `Nicho Temperos (${Math.round(m.x1 - m.x0)}×${state.tempProf}×${state.tempAlt})`));
+            } else if (m.kind === 'oven') {
+              g.appendChild(el('rect', { x: rx, y: ry, width: rw, height: rh, rx: 3, fill: '#1e293b', stroke: isSel ? T.primary : '#94a3b8', 'stroke-width': isSel ? 2.4 : 1.4 }));
+              g.appendChild(el('rect', { x: rx + 6, y: ry + 10, width: rw - 12, height: rh - 18, rx: 2, fill: '#0f172a', stroke: '#475569', 'stroke-width': 1 }));
+              g.appendChild(el('text', { x: rx + rw / 2, y: ry + rh / 2 + 4, 'text-anchor': 'middle', fill: '#e2e8f0', 'font-size': 12, 'font-weight': '600', 'pointer-events': 'none' }, 'Forno Embutir'));
+            } else if (m.kind === 'cooktop') {
+              g.appendChild(el('rect', { x: rx, y: ry - 3, width: rw, height: 4, fill: '#0f172a', stroke: T.c2, 'stroke-width': 1.2 }));
+              g.appendChild(el('text', { x: rx + rw / 2, y: ry - 8, 'text-anchor': 'middle', fill: T.c2, 'font-size': 12, 'font-weight': '600', 'pointer-events': 'none' }, 'Indução'));
+            } else if (m.kind === 'hood_wall') {
+              const chW = rw * 0.34;
+              const hoodH = 18 * s;
+              const baseY = ry + rh - hoodH;
+              g.appendChild(el('rect', { x: rx + (rw - chW) / 2, y: ry, width: chW, height: rh - hoodH, fill: '#94a3b8', stroke: '#475569', 'stroke-width': 1.2 }));
+              g.appendChild(el('polygon', {
+                points: `${rx},${ry + rh} ${rx + rw},${ry + rh} ${rx + (rw + chW) / 2},${baseY} ${rx + (rw - chW) / 2},${baseY}`,
+                fill: '#cbd5e1', stroke: isSel ? T.primary : '#475569', 'stroke-width': isSel ? 2.2 : 1.3
+              }));
+              g.appendChild(el('text', { x: rx + rw / 2, y: ry + rh - 5, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': 12, 'font-weight': '700', 'pointer-events': 'none' }, `Coifa ${Math.round(m.x1 - m.x0)}`));
+            } else if (m.kind === 'hood_builtin') {
+              g.appendChild(el('rect', { x: rx, y: ry, width: rw, height: rh, fill: PAL.doorFront, stroke: isSel ? T.primary : PAL.groove, 'stroke-width': isSel ? 2.4 : 1.4 }));
+              g.appendChild(el('rect', { x: rx + 2, y: ry + rh - 5, width: rw - 4, height: 5, fill: '#94a3b8' }));
+              g.appendChild(el('text', { x: rx + rw / 2, y: ry + rh / 2 + 4, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': 12, 'font-weight': '700', 'pointer-events': 'none' }, 'Coifa + 60'));
+            } else if (m.kind === 'fridge') {
+              g.appendChild(el('rect', { x: rx, y: ry, width: rw, height: rh, rx: 3, fill: hexOrColorWithAlpha(T.c3, 0.22), stroke: isSel ? T.primary : T.c3, 'stroke-width': isSel ? 2.4 : 1.5 }));
+              g.appendChild(el('line', { x1: rx, y1: ry + rh * 0.3, x2: rx + rw, y2: ry + rh * 0.3, stroke: T.c3, 'stroke-width': 1.2 }));
+              g.appendChild(el('text', { x: rx + rw / 2, y: ry + rh * 0.55, 'text-anchor': 'middle', fill: T.fg, 'font-size': 12, 'font-weight': '600', 'pointer-events': 'none' }, 'Geladeira'));
+            }
+            svg.appendChild(g);
+          });
+        }
+
+        const stoneTopY = zToY(lay.altPedra);
+        const piaX = ox + lay.pia.x0 * s, piaW = lay.pia.w * s;
+        if (lay.frontao > 0) {
+          svg.appendChild(el('rect', { x: piaX, y: zToY(lay.altPedra + lay.frontao), width: piaW, height: lay.frontao * s, fill: '#334155', stroke: '#0f172a', 'stroke-width': 1 }));
+        }
+        svg.appendChild(el('rect', { x: piaX, y: stoneTopY, width: piaW, height: lay.espPedra * s, fill: '#0f172a', stroke: T.fg, 'stroke-width': 1.2 }));
+        svg.appendChild(el('rect', {
+          x: ox + lay.cubaX0 * s, y: zToY(lay.altPedra - lay.espPedra),
+          width: lay.cubaL * s, height: 16 * s,
+          fill: hexOrColorWithAlpha(T.c4, 0.14), stroke: T.c4,
+          'stroke-width': 1.3, 'stroke-dasharray': '4,3', 'pointer-events': 'none'
+        }));
+        svg.appendChild(el('text', {
+          x: ox + lay.cubaCenterX * s, y: zToY(lay.altPedra - lay.espPedra - 9),
+          'text-anchor': 'middle', fill: T.c4, 'font-size': 12, 'font-weight': '600', 'pointer-events': 'none'
+        }, `Cuba ${lay.cubaL}`));
+
+        if (state.showCotas) {
+          drawDimH(svg, ox, ox + wPx, oy - 48, `${lay.L} cm (Total)`, T, { bold: true, extFromY: oy });
+          drawDimH(svg, ox + lay.pia.x0 * s, ox + lay.pia.x1 * s, oy - 22, `Pia ${lay.pia.w}`, T, { color: T.c1 });
+          drawDimH(svg, ox + lay.fogao.x0 * s, ox + lay.fogao.x1 * s, oy - 22, `Fogão ${lay.fogao.w}`, T, { color: T.c2 });
+          drawDimH(svg, ox + lay.geladeira.x0 * s, ox + lay.geladeira.x1 * s, oy - 22, `Gelad. ${lay.geladeira.w}`, T, { color: T.c3 });
+          drawDimH(svg, ox + lay.pia.x0 * s, ox + lay.pia.x1 * s, oy + hPx + 30, `Pedra ${lay.pia.w} (Balcões 160)`, T, { above: false, color: T.c1, extFromY: oy + hPx });
+          drawDimH(svg, ox + lay.fogao.x0 * s, ox + lay.fogao.x1 * s, oy + hPx + 30, `Vão ${lay.fogao.w} (Balcão 80)`, T, { above: false, color: T.c2, extFromY: oy + hPx });
+
+          drawDimV(svg, oy, oy + hPx, ox - 22, `${lay.H} cm`, T, { side: 'left', bold: true, extFromX: ox });
+          drawDimV(svg, stoneTopY, oy + hPx, ox + wPx + 20, `Pedra ${lay.altPedra}`, T, { side: 'right', color: T.c1, extFromX: ox + wPx });
+          const aePia = lay.modules.find(m => m.id === 'aereo_pia');
+          if (aePia) {
+            drawDimV(svg, zToY(aePia.z1), oy + hPx, ox + wPx + 58, `Topo ${aePia.z1}`, T, { side: 'right', color: T.c5 });
+          }
+        }
+        drawRulerOverlay(svg, 'elevacao', T);
+      }
+
+      function renderPlanta(lay, T, PAL) {
+        const svg = $('svg-planta');
+        svg.innerHTML = '';
+        addHatchDefs(svg, T);
+
+        const vbW = 800, vbH = 450;
+        const padL = 110, padR = 95, padT = 95, padB = 95;
+        const availW = vbW - padL - padR, availH = vbH - padT - padB;
+        const s = Math.min(availW / Math.max(lay.L, lay.sumZones), availH / lay.W);
+        const ox = padL + (availW - lay.L * s) / 2;
+        const oy = padT + (availH - lay.W * s) / 2;
+        const wPx = lay.L * s, hPx = lay.W * s, wallT = 15 * s;
+        viewTransforms.planta = { ox, oy, s, wPx, hPx, invertV: false };
+
+        const hatchFill = `url(#${svg.id}-hatch)`;
+        svg.appendChild(el('rect', { x: ox - wallT, y: oy - wallT, width: wPx + 2 * wallT, height: wallT, fill: hatchFill, stroke: T.muted, 'stroke-width': 1.2 }));
+        svg.appendChild(el('rect', { x: ox - wallT, y: oy + hPx, width: wPx + 2 * wallT, height: wallT, fill: hatchFill, stroke: T.muted, 'stroke-width': 1.2 }));
+        svg.appendChild(el('rect', { x: ox - wallT, y: oy, width: wallT, height: hPx, fill: hatchFill, stroke: T.muted, 'stroke-width': 1.2 }));
+        svg.appendChild(el('rect', { x: ox + wPx, y: oy, width: wallT, height: hPx, fill: hatchFill, stroke: T.muted, 'stroke-width': 1.2 }));
+        svg.appendChild(el('rect', { x: ox, y: oy, width: wPx, height: hPx, fill: T.content, stroke: T.fg, 'stroke-width': 1.8 }));
+
+        if (state.showGrade) {
+          const gg = el('g');
+          for (let gx = 10; gx < lay.L; gx += 10) {
+            const m = gx % 50 === 0;
+            gg.appendChild(el('line', { x1: ox + gx * s, y1: oy, x2: ox + gx * s, y2: oy + hPx, stroke: hexOrColorWithAlpha(T.muted, m ? 0.22 : 0.08), 'stroke-width': m ? 1 : 0.7 }));
+          }
+          for (let gy = 10; gy < lay.W; gy += 10) {
+            const m = gy % 50 === 0;
+            gg.appendChild(el('line', { x1: ox, y1: oy + gy * s, x2: ox + wPx, y2: oy + gy * s, stroke: hexOrColorWithAlpha(T.muted, m ? 0.22 : 0.08), 'stroke-width': m ? 1 : 0.7 }));
+          }
+          svg.appendChild(gg);
+        }
+
+        svg.appendChild(el('rect', { x: ox, y: oy, width: lay.pia.w * s, height: lay.prof * s, fill: hexOrColorWithAlpha('#0f172a', 0.14), stroke: T.c1, 'stroke-width': 1.6 }));
+        const cw = lay.cubaL * s, ch = lay.cubaP * s;
+        const cPxX = ox + lay.cubaX0 * s;
+        const cPxY = oy + (lay.prof * s - ch) / 2 + 2;
+        svg.appendChild(el('rect', { x: cPxX, y: cPxY, width: cw, height: ch, rx: 4, fill: T.bg, stroke: T.c1, 'stroke-width': 1.5 }));
+        svg.appendChild(el('text', { x: cPxX + cw / 2, y: cPxY + ch / 2 + 4, 'text-anchor': 'middle', fill: T.c1, 'font-size': 12, 'font-weight': '600', 'pointer-events': 'none' }, `${lay.cubaL}`));
+        if (state.showCotas) {
+          drawDimH(svg, ox + lay.cubaX1 * s, ox + lay.pia.w * s, oy + lay.prof * s + 16, `${state.cubaDistDir}`, T, { above: false, color: T.c4 });
+        }
+
+        if (state.mesaOposta) {
+          const tx0 = 185 * s, tw = 110 * s, td = 38 * s;
+          svg.appendChild(el('path', {
+            d: `M ${ox + tx0} ${oy + hPx} L ${ox + tx0} ${oy + hPx - td * 0.4} Q ${ox + tx0 + tw / 2} ${oy + hPx - td * 1.4} ${ox + tx0 + tw} ${oy + hPx - td * 0.4} L ${ox + tx0 + tw} ${oy + hPx} Z`,
+            fill: hexOrColorWithAlpha('#334155', 0.25), stroke: T.muted, 'stroke-width': 1.4
+          }));
+          svg.appendChild(el('text', { x: ox + tx0 + tw / 2, y: oy + hPx - 10, 'text-anchor': 'middle', fill: T.muted, 'font-size': 12 }, 'Mesa meia-lua'));
+        }
+
+        if (state.showMoveis) {
+          lay.modules.forEach((m) => {
+            const rx = ox + m.x0 * s, ry = oy + m.y0 * s;
+            const rw = (m.x1 - m.x0) * s, rh = (m.y1 - m.y0) * s;
+            const isSel = selectedItemId === m.id;
+            const isUpper = m.z0 >= 100 || m.kind === 'spice_rack' || m.kind === 'vertical_niche' || m.kind === 'depurador' || m.kind === 'hood_wall' || m.kind === 'hood_builtin' || m.kind === 'open_shelf_left';
+
+            if (!isUpper && m.kind !== 'cooktop' && m.kind !== 'oven') {
+              const r = el('rect', {
+                x: rx, y: ry, width: rw, height: rh,
+                fill: m.kind === 'fridge' ? hexOrColorWithAlpha(T.c3, 0.26) : (m.kind === 'open_niche' ? hexOrColorWithAlpha(PAL.openWood, 0.45) : hexOrColorWithAlpha(PAL.doorFront, 0.35)),
+                stroke: isSel ? T.primary : (m.kind === 'fridge' ? T.c3 : T.fg),
+                'stroke-width': isSel ? 2.2 : 1.3, class: 'cursor-pointer'
+              });
+              r.addEventListener('click', () => { if (!rulerMode) { selectedItemId = m.id; renderAll(); } });
+              svg.appendChild(r);
+            } else if (m.kind === 'cooktop') {
+              svg.appendChild(el('rect', { x: rx, y: ry, width: rw, height: rh, rx: 3, fill: '#0f172a', stroke: T.c2, 'stroke-width': 1.5 }));
+              [[0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]].forEach(([fx, fy]) => {
+                svg.appendChild(el('circle', { cx: rx + rw * fx, cy: ry + rh * fy, r: 5, fill: 'none', stroke: T.c2, 'stroke-width': 1.2 }));
+              });
+            } else if (isUpper) {
+              const r = el('rect', {
+                x: rx, y: ry, width: rw, height: rh,
+                fill: (m.kind === 'spice_rack' || m.kind === 'vertical_niche' || m.kind === 'open_shelf_left') ? hexOrColorWithAlpha(T.c6, 0.14) : 'none',
+                stroke: isSel ? T.primary : ((m.kind === 'spice_rack' || m.kind === 'vertical_niche' || m.kind === 'open_shelf_left') ? T.c6 : ((m.kind.startsWith('hood') || m.kind === 'depurador') ? T.c2 : T.c5)),
+                'stroke-width': isSel ? 2.2 : 1.4,
+                'stroke-dasharray': '5,3', class: 'cursor-pointer'
+              });
+              r.addEventListener('click', () => { if (!rulerMode) { selectedItemId = m.id; renderAll(); } });
+              svg.appendChild(r);
+
+              if (m.wall === 'esquerda' && m.hingeY) {
+                const dw = (m.y1 - m.y0) * s;
+                const hy = oy + m.y1 * s;
+                const fx = ox + m.x1 * s;
+                svg.appendChild(el('path', {
+                  d: `M ${fx} ${hy - dw} A ${dw} ${dw} 0 0 1 ${fx + dw} ${hy} L ${fx} ${hy}`,
+                  fill: 'none', stroke: T.success, 'stroke-width': 1.3, 'stroke-dasharray': '3,3', 'pointer-events': 'none'
+                }));
+              } else if (m.wall === 'esquerda' && m.sliding) {
+                const midX = rx + rw / 2;
+                svg.appendChild(el('line', { x1: midX, y1: ry + 4, x2: midX, y2: ry + rh - 4, stroke: T.success, 'stroke-width': 1.5, 'stroke-dasharray': '3,2', 'pointer-events': 'none' }));
+              } else if (m.id === 'aereo_pia') {
+                const doorW = ((m.x1 - m.x0) / 2) * s;
+                svg.appendChild(el('path', {
+                  d: `M ${rx + doorW} ${ry + rh} A ${doorW} ${doorW} 0 0 1 ${rx} ${ry + rh + doorW} L ${rx} ${ry + rh}`,
+                  fill: 'none', stroke: T.c5, 'stroke-width': 1.1, 'stroke-dasharray': '3,3', 'pointer-events': 'none'
+                }));
+              }
+            }
+          });
+        }
+
+        if (state.showInfra && state.quadroEletrico) {
+          svg.appendChild(el('rect', {
+            x: ox - 5, y: oy + lay.quadro.y0 * s,
+            width: 5, height: (lay.quadro.y1 - lay.quadro.y0) * s,
+            fill: T.warning, stroke: T.bg, 'stroke-width': 1
+          }));
+          svg.appendChild(el('text', {
+            x: ox - wallT - 4, y: oy + ((lay.quadro.y0 + lay.quadro.y1) / 2) * s + 4,
+            'text-anchor': 'end', fill: T.warning, 'font-size': 12, 'font-weight': '600'
+          }, 'Q.E.'));
+        }
+
+        if (state.portaAtiva) {
+          const pw = state.portaL * s, cy = Math.min(hPx - pw, Math.max(0, state.portaPos * s));
+          svg.appendChild(el('rect', { x: ox - wallT, y: oy + cy, width: wallT, height: pw, fill: T.bg, stroke: T.fg, 'stroke-width': 1.2 }));
+          svg.appendChild(el('path', { d: `M ${ox} ${oy + cy} L ${ox + pw} ${oy + cy} A ${pw} ${pw} 0 0 1 ${ox} ${oy + cy + pw}`, fill: 'none', stroke: T.warning, 'stroke-width': 1.4, 'stroke-dasharray': '4,3' }));
+        }
+        if (state.passagemLav) {
+          const pw = 74 * s, cy = 74 * s;
+          svg.appendChild(el('rect', { x: ox + wPx, y: oy + cy, width: wallT, height: pw, fill: T.bg, stroke: T.c3, 'stroke-width': 1.2 }));
+          svg.appendChild(el('text', { x: ox + wPx + wallT + 6, y: oy + cy + pw / 2 + 4, fill: T.muted, 'font-size': 12 }, 'Lavand.'));
+        }
+
+        if (state.showCotas) {
+          drawDimH(svg, ox, ox + wPx, oy - wallT - 44, `${lay.L} cm (Total)`, T, { bold: true, extFromY: oy - wallT });
+          drawDimH(svg, ox, ox + lay.pia.w * s, oy + hPx + wallT + 24, `Pia ${lay.pia.w}`, T, { above: false, color: T.c1, extFromY: oy + hPx + wallT });
+          drawDimH(svg, ox + lay.fogao.x0 * s, ox + lay.fogao.x1 * s, oy + hPx + wallT + 24, `Fogão ${lay.fogao.w}`, T, { above: false, color: T.c2, extFromY: oy + hPx + wallT });
+          drawDimH(svg, ox + lay.geladeira.x0 * s, ox + lay.geladeira.x1 * s, oy + hPx + wallT + 24, `Gelad. ${lay.geladeira.w}`, T, { above: false, color: T.c3, extFromY: oy + hPx + wallT });
+
+          drawDimV(svg, oy, oy + hPx, ox - wallT - 24, `${lay.W} cm`, T, { side: 'left', bold: true, extFromX: ox - wallT });
+          drawDimV(svg, oy, oy + lay.prof * s, ox + wPx + wallT + 20, `${lay.prof}`, T, { side: 'right', color: T.c1, extFromX: ox + wPx + wallT });
+          drawDimV(svg, oy + lay.prof * s, oy + hPx, ox + wPx + wallT + 20, `${lay.corredor}`, T, { side: 'right', color: T.success, extFromX: ox + wPx + wallT });
+        }
+        drawRulerOverlay(svg, 'planta', T);
+      }
+
+      function renderCorte(lay, T, PAL) {
+        const svg = $('svg-corte');
+        svg.innerHTML = '';
+        addHatchDefs(svg, T);
+
+        const vbW = 700, vbH = 450;
+        const padL = 100, padR = 115, padT = 55, padB = 75;
+        const availW = vbW - padL - padR, availH = vbH - padT - padB;
+        const s = Math.min(availW / lay.W, availH / lay.H);
+        const ox = padL + (availW - lay.W * s) / 2;
+        const oy = padT + (availH - lay.H * s) / 2;
+        const wPx = lay.W * s, hPx = lay.H * s, wallT = 15 * s;
+        const zToY = (z) => oy + hPx - z * s;
+        viewTransforms.corte = { ox, oy, s, wPx, hPx, invertV: true };
+
+        const hatchFill = `url(#${svg.id}-hatch)`;
+        svg.appendChild(el('rect', { x: ox - wallT, y: oy, width: wallT, height: hPx, fill: hatchFill, stroke: T.muted, 'stroke-width': 1.2 }));
+        svg.appendChild(el('rect', { x: ox + wPx, y: oy, width: wallT, height: hPx, fill: hatchFill, stroke: T.muted, 'stroke-width': 1.2 }));
+        svg.appendChild(el('rect', { x: ox - wallT, y: oy + hPx, width: wPx + 2 * wallT, height: 10, fill: hatchFill, stroke: T.muted, 'stroke-width': 1 }));
+        svg.appendChild(el('rect', { x: ox, y: oy, width: wPx, height: hPx, fill: T.content, stroke: T.fg, 'stroke-width': 1.6 }));
+
+        if (state.showGrade) {
+          const gg = el('g');
+          for (let gy = 10; gy < lay.W; gy += 10) {
+            const m = gy % 50 === 0;
+            gg.appendChild(el('line', { x1: ox + gy * s, y1: oy, x2: ox + gy * s, y2: oy + hPx, stroke: hexOrColorWithAlpha(T.muted, m ? 0.22 : 0.08), 'stroke-width': m ? 1 : 0.7 }));
+          }
+          for (let gz = 10; gz < lay.H; gz += 10) {
+            const m = gz % 50 === 0;
+            gg.appendChild(el('line', { x1: ox, y1: zToY(gz), x2: ox + wPx, y2: zToY(gz), stroke: hexOrColorWithAlpha(T.muted, m ? 0.22 : 0.08), 'stroke-width': m ? 1 : 0.7 }));
+          }
+          svg.appendChild(gg);
+        }
+
+        if (state.showMoveis) {
+          svg.appendChild(el('rect', { x: ox, y: zToY(lay.altPedra - lay.espPedra), width: 52 * s, height: (lay.altPedra - lay.espPedra) * s, fill: PAL.doorFront, stroke: PAL.groove, 'stroke-width': 1.3 }));
+        }
+        svg.appendChild(el('rect', { x: ox, y: zToY(lay.altPedra), width: lay.prof * s, height: lay.espPedra * s, fill: '#0f172a', stroke: T.fg, 'stroke-width': 1.2 }));
+
+        if (state.showMoveis) {
+          const aePia = lay.modules.find(m => m.id === 'aereo_pia');
+          const temp = lay.modules.find(m => m.id === 'nicho_temperos');
+          if (aePia) {
+            svg.appendChild(el('rect', { x: ox, y: zToY(aePia.z1), width: 31 * s, height: (aePia.z1 - aePia.z0) * s, fill: PAL.doorFront, stroke: PAL.groove, 'stroke-width': 1.4 }));
+            svg.appendChild(el('text', { x: ox + 36 * s, y: zToY((aePia.z0 + aePia.z1) / 2) + 4, fill: T.c1, 'font-size': 12, 'font-weight': '600' }, `Aéreo (31 cm)`));
+          }
+          if (temp) {
+            svg.appendChild(el('rect', { x: ox, y: zToY(temp.z1), width: (temp.y1 - temp.y0) * s, height: (temp.z1 - temp.z0) * s, fill: PAL.openWood, stroke: PAL.groove, 'stroke-width': 1.4 }));
+            svg.appendChild(el('text', { x: ox + (temp.y1 + 5) * s, y: zToY((temp.z0 + temp.z1) / 2) + 4, fill: T.c6, 'font-size': 12, 'font-weight': '600' }, `Temperos (${temp.y1} cm)`));
+          }
+        }
+
+        if (state.showMoveis) {
+          lay.modules.filter(m => m.wall === 'esquerda' && m.id !== 'nicho_micro_esq' && m.id !== 'canto_aberto_esq').forEach((m) => {
+            svg.appendChild(el('rect', {
+              x: ox + m.y0 * s, y: zToY(m.z1),
+              width: (m.y1 - m.y0) * s, height: (m.z1 - m.z0) * s,
+              fill: hexOrColorWithAlpha(T.c5, 0.1), stroke: T.c5, 'stroke-width': 1.4, 'stroke-dasharray': '6,3'
+            }));
+            if (m.id === 'aereo_esq') {
+              svg.appendChild(el('text', {
+                x: ox + ((m.y0 + m.y1) / 2) * s, y: zToY(m.z0 + 14),
+                'text-anchor': 'middle', fill: T.c5, 'font-size': 12, 'font-weight': '600'
+              }, `Esq. Y ${m.y0}–${m.y1}`));
+            }
+          });
+        }
+
+        if (state.showInfra && state.quadroEletrico) {
+          svg.appendChild(el('rect', {
+            x: ox + lay.quadro.y0 * s, y: zToY(lay.quadro.z1),
+            width: (lay.quadro.y1 - lay.quadro.y0) * s, height: (lay.quadro.z1 - lay.quadro.z0) * s,
+            fill: hexOrColorWithAlpha(T.warning, 0.28), stroke: T.warning, 'stroke-width': 1.8, 'stroke-dasharray': '4,3'
+          }));
+          svg.appendChild(el('text', { x: ox + ((lay.quadro.y0 + lay.quadro.y1) / 2) * s, y: zToY(lay.quadro.z1) - 6, 'text-anchor': 'middle', fill: T.warning, 'font-size': 12, 'font-weight': '600' }, 'Quadro 26×38 (Z 206–244)'));
+        }
+
+        if (state.mesaOposta) {
+          svg.appendChild(el('rect', { x: ox + (lay.W - 38) * s, y: zToY(75), width: 38 * s, height: 4 * s, fill: '#334155', stroke: T.fg, 'stroke-width': 1 }));
+          svg.appendChild(el('text', { x: ox + (lay.W - 19) * s, y: zToY(75) - 6, 'text-anchor': 'middle', fill: T.muted, 'font-size': 12 }, 'Mesa'));
+        }
+
+        if (state.showCotas) {
+          drawDimH(svg, ox, ox + wPx, oy - 28, `${lay.W} cm (Largura)`, T, { bold: true, extFromY: oy });
+          drawDimH(svg, ox, ox + lay.prof * s, oy + hPx + 28, `Pedra ${lay.prof}`, T, { above: false, color: T.c1, extFromY: oy + hPx });
+          drawDimH(svg, ox + lay.prof * s, ox + wPx, oy + hPx + 28, `Corredor ${lay.corredor}`, T, { above: false, color: T.success, extFromY: oy + hPx });
+          drawDimV(svg, oy, oy + hPx, ox - wallT - 20, `${lay.H} cm`, T, { side: 'left', bold: true, extFromX: ox - wallT });
+          drawDimV(svg, zToY(lay.altPedra), oy + hPx, ox + wPx + wallT + 18, `Pedra ${lay.altPedra}`, T, { side: 'right', color: T.c1, extFromX: ox + wPx + wallT });
+        }
+        drawRulerOverlay(svg, 'corte', T);
+      }
+
+      function render3D(lay, T, PAL) {
+        const canvas = $('canvas-3d');
+        const wrap = $('canvas-wrap');
+        if (!canvas || !wrap || wrap.offsetParent === null) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = wrap.clientWidth, h = wrap.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = lay.L / 2, cy = lay.W / 2, cz = lay.H * 0.45;
+        const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+        const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
+        const baseScale = Math.min(w, h) / 430 * cam.zoom;
+        const fovDist = 850;
+
+        const camDir = { x: sinY * cosP, y: -cosY * cosP, z: sinP };
+        const fwd = { x: -camDir.x, y: -camDir.y, z: -camDir.z };
+        const right = { x: cosY, y: sinY, z: 0 };
+        const up = { x: -sinY * sinP, y: cosY * sinP, z: cosP };
+
+        function project(x, y, z) {
+          const wx = x - cx;
+          const wy = (lay.W - y) - cy;
+          const wz = z - cz;
+          const sx = wx * right.x + wy * right.y;
+          const sy = wx * up.x + wy * up.y + wz * up.z;
+          const depth = wx * fwd.x + wy * fwd.y + wz * fwd.z;
+          let factor = baseScale;
+          if (cam.perspective) {
+            factor = baseScale * (fovDist / Math.max(120, fovDist + depth));
+          }
+          return { x: w / 2 + cam.panX + sx * factor, y: h / 2 + cam.panY - sy * factor, depth };
+        }
+
+        const faces = [], lines = [], labels = [];
+
+        function pushQuad(pts3d, fill, stroke, lineWidth = 1, layer = 0, dashed = false) {
+          const pts = pts3d.map(p => project(p[0], p[1], p[2]));
+          const avgDepth = (pts[0].depth + pts[1].depth + pts[2].depth + pts[3].depth) / 4;
+          faces.push({ pts, fill, stroke, lineWidth, layer, avgDepth, dashed });
+        }
+
+        function pushLine(a, b, color, width = 1.2, layer = 1, dashed = false) {
+          const pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
+          lines.push({ pa, pb, color, width, layer, avgDepth: (pa.depth + pb.depth) / 2, dashed });
+        }
+
+        function pushSolidBox(x0, y0, z0, x1, y1, z1, fills, stroke, layer = 2) {
+          const boxFaces = [
+            { n: [0, 0, 1],  pts: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], f: fills.top },
+            { n: [0, 0, -1], pts: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], f: fills.bot || fills.side },
+            { n: [0, 1, 0],  pts: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], f: fills.back || fills.side },
+            { n: [0, -1, 0], pts: [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], f: fills.front },
+            { n: [-1, 0, 0], pts: [[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], f: fills.side },
+            { n: [1, 0, 0],  pts: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], f: fills.side }
+          ];
+          boxFaces.forEach((bf) => {
+            const dot = bf.n[0] * camDir.x + bf.n[1] * camDir.y + bf.n[2] * camDir.z;
+            if (dot > -0.02) pushQuad(bf.pts, bf.f, stroke, 1.1, layer);
+          });
+        }
+
+        pushQuad([[0, 0, 0], [lay.L, 0, 0], [lay.L, lay.W, 0], [0, lay.W, 0]], T.content, T.border, 1.5, 0);
+
+        const wallDefs = [
+          { normal: [0, -1, 0], pts: [[0, 0, 0], [lay.L, 0, 0], [lay.L, 0, lay.H], [0, 0, lay.H]], fill: hexOrColorWithAlpha(T.card, 0.94) },
+          { normal: [0, 1, 0],  pts: [[0, lay.W, 0], [lay.L, lay.W, 0], [lay.L, lay.W, lay.H], [0, lay.W, lay.H]], fill: hexOrColorWithAlpha(T.card, 0.72) },
+          { normal: [1, 0, 0],  pts: [[0, 0, 0], [0, lay.W, 0], [0, lay.W, lay.H], [0, 0, lay.H]], fill: hexOrColorWithAlpha(T.card, 0.85) },
+          { normal: [-1, 0, 0], pts: [[lay.L, 0, 0], [lay.L, lay.W, 0], [lay.L, lay.W, lay.H], [lay.L, 0, lay.H]], fill: hexOrColorWithAlpha(T.card, 0.85) }
+        ];
+        wallDefs.forEach((wd) => {
+          const dot = wd.normal[0] * camDir.x + wd.normal[1] * camDir.y + wd.normal[2] * camDir.z;
+          if (cam.cutaway && dot < -0.08) {
+            pushQuad(wd.pts, hexOrColorWithAlpha(T.muted, 0.04), hexOrColorWithAlpha(T.muted, 0.3), 1, 0, true);
+          } else {
+            pushQuad(wd.pts, wd.fill, T.border, 1.4, 0, false);
+          }
+        });
+
+        if (state.portaAtiva) {
+          pushQuad([[0.4, state.portaPos, 0], [0.4, state.portaPos + state.portaL, 0], [0.4, state.portaPos + state.portaL, state.portaA], [0.4, state.portaPos, state.portaA]],
+            hexOrColorWithAlpha(T.warning, 0.14), T.warning, 1.5, 1);
+        }
+        if (state.passagemLav) {
+          pushQuad([[lay.L - 0.4, 74, 0], [lay.L - 0.4, 148, 0], [lay.L - 0.4, 148, 210], [lay.L - 0.4, 74, 210]],
+            hexOrColorWithAlpha(T.c3, 0.12), T.c3, 1.4, 1);
+        }
+        if (state.showInfra && state.quadroEletrico) {
+          pushQuad([[0.6, lay.quadro.y0, lay.quadro.z0], [0.6, lay.quadro.y1, lay.quadro.z0], [0.6, lay.quadro.y1, lay.quadro.z1], [0.6, lay.quadro.y0, lay.quadro.z1]],
+            hexOrColorWithAlpha(T.warning, 0.45), T.warning, 1.6, 2);
+          const qp = project(1, (lay.quadro.y0 + lay.quadro.y1) / 2, lay.quadro.z1);
+          labels.push({ x: qp.x, y: qp.y - 10, text: 'Quadro Elétrico', color: T.warning });
+        }
+
+        if (state.showGrade) {
+          for (let gx = 10; gx < lay.L; gx += 10) {
+            const m = gx % 50 === 0;
+            pushLine([gx, 0, 0.2], [gx, lay.W, 0.2], hexOrColorWithAlpha(T.muted, m ? 0.26 : 0.1), m ? 1 : 0.6, 1);
+          }
+          for (let gy = 10; gy < lay.W; gy += 10) {
+            const m = gy % 50 === 0;
+            pushLine([0, gy, 0.2], [lay.L, gy, 0.2], hexOrColorWithAlpha(T.muted, m ? 0.26 : 0.1), m ? 1 : 0.6, 1);
+          }
+        }
+
+        if (state.mesaOposta) {
+          pushSolidBox(185, lay.W - 38, 72, 295, lay.W, 76, { top: '#334155', front: '#1e293b', side: '#1e293b' }, T.fg, 2);
+        }
+
+        const sZ0 = lay.altPedra - lay.espPedra, sZ1 = lay.altPedra;
+        pushSolidBox(lay.pia.x0, 0, sZ0, lay.pia.x1, lay.prof, sZ1,
+          { top: '#1e293b', front: '#0f172a', side: '#0f172a' }, T.fg, 2);
+        if (lay.frontao > 0) {
+          pushSolidBox(lay.pia.x0, 0, sZ1, lay.pia.x1, 2.5, sZ1 + lay.frontao,
+            { top: '#334155', front: '#1e293b', side: '#1e293b' }, T.fg, 2);
+        }
+        const cx0 = lay.cubaCenterX - lay.cubaL / 2, cx1 = lay.cubaCenterX + lay.cubaL / 2;
+        const cy0 = (lay.prof - lay.cubaP) / 2, cy1 = (lay.prof + lay.cubaP) / 2;
+        pushQuad([[cx0, cy0, sZ1 + 0.4], [cx1, cy0, sZ1 + 0.4], [cx1, cy1, sZ1 + 0.4], [cx0, cy1, sZ1 + 0.4]],
+          '#64748b', '#cbd5e1', 1.2, 2);
+
+        if (state.showMoveis) {
+          lay.modules.forEach((m) => {
+            const isSel = selectedItemId === m.id;
+            const strokeCol = isSel ? T.primary : PAL.groove;
+
+            if (m.kind === 'cabinet') {
+              const fills = m.style === 'vidro'
+                ? { top: PAL.doorTop, front: PAL.glass, side: PAL.doorSide }
+                : { top: PAL.doorTop, front: PAL.doorFront, side: PAL.doorSide };
+              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, fills, strokeCol, 2);
+              const mw = m.x1 - m.x0, mh = m.z1 - m.z0;
+              if (m.wall === 'principal') {
+                if (m.id === 'balcao_pia') {
+                  const gw = mw * 0.34;
+                  const dx = m.x0 + gw;
+                  pushLine([dx, m.y1 + 0.3, m.z0], [dx, m.y1 + 0.3, m.z1], PAL.groove, 1.2, 2);
+                  pushLine([dx + (m.x1 - dx) / 2, m.y1 + 0.3, m.z0], [dx + (m.x1 - dx) / 2, m.y1 + 0.3, m.z1], PAL.groove, 1.1, 2);
+                  pushLine([m.x0, m.y1 + 0.3, m.z0 + mh * 0.33], [dx, m.y1 + 0.3, m.z0 + mh * 0.33], PAL.groove, 1, 2);
+                  pushLine([m.x0, m.y1 + 0.3, m.z0 + mh * 0.66], [dx, m.y1 + 0.3, m.z0 + mh * 0.66], PAL.groove, 1, 2);
+                  pushLine([m.x0 + 2, m.y1 + 0.4, m.z1 - 2.5], [m.x1 - 2, m.y1 + 0.4, m.z1 - 2.5], PAL.groove, 2.2, 2);
+                } else {
+                  if (m.doors === 2) {
+                    pushLine([m.x0 + mw / 2, m.y1 + 0.3, m.z0], [m.x0 + mw / 2, m.y1 + 0.3, m.z1], PAL.groove, 1.1, 2);
+                  }
+                  if (m.z0 >= 100) {
+                    pushLine([m.x0 + 2, m.y1 + 0.4, m.z0 + 2.5], [m.x1 - 2, m.y1 + 0.4, m.z0 + 2.5], PAL.groove, 2, 2);
+                  }
+                }
+              } else if (m.wall === 'esquerda') {
+                if (m.sliding) {
+                  const midY = (m.y0 + m.y1) / 2;
+                  pushLine([m.x1 + 0.3, midY, m.z0], [m.x1 + 0.3, midY, m.z1], PAL.groove, 1.4, 2);
+                } else {
+                  pushLine([m.x1 + 0.3, m.y0 + 2, m.z0 + 2.5], [m.x1 + 0.3, m.y1 - 2, m.z0 + 2.5], PAL.groove, 2, 2);
+                }
+              }
+            } else if (m.kind === 'open_shelf_left') {
+              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 2, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              pushSolidBox(m.x0, m.y0, m.z1 - 2, m.x1, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              pushSolidBox(m.x0, m.y0, m.z0, m.x0 + 1.5, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              const mh = m.z1 - m.z0;
+              for (let sh = 1; sh < (m.shelves || 2); sh++) {
+                const sz = m.z0 + (mh / (m.shelves || 2)) * sh;
+                pushSolidBox(m.x0, m.y0, sz - 0.8, m.x1, m.y1, sz + 0.8, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, PAL.groove, 2);
+              }
+            } else if (m.kind === 'open_niche') {
+              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 2, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              pushSolidBox(m.x0, m.y0, m.z1 - 2, m.x1, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              pushSolidBox(m.x0, m.y0, m.z0, m.x0 + 2, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              pushSolidBox(m.x0 + 3, 6, m.z0 + 2, m.x1 - 2, 54, m.z0 + 31, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, '#334155', 2);
+            } else if (m.kind === 'vertical_niche') {
+              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 2, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              pushSolidBox(m.x0, m.y0, m.z1 - 2, m.x1, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              pushSolidBox(m.x0, 0, m.z0, m.x1, 1.5, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              const mh = m.z1 - m.z0;
+              for (let sh = 1; sh < m.shelves; sh++) {
+                const sz = m.z0 + (mh / m.shelves) * sh;
+                pushSolidBox(m.x0, m.y0, sz - 0.8, m.x1, m.y1, sz + 0.8, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, PAL.groove, 2);
+              }
+            } else if (m.kind === 'depurador') {
+              pushSolidBox(m.x0, 0, m.z0, m.x1, m.y1, m.z1, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, isSel ? T.primary : '#475569', 2);
+              pushLine([m.x0 + 4, m.y1 + 0.3, m.z0 + 3], [m.x1 - 4, m.y1 + 0.3, m.z0 + 3], '#334155', 1.8, 2);
+            } else if (m.kind === 'spice_rack') {
+              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 2, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              pushSolidBox(m.x0, m.y0, m.z1 - 2, m.x1, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              pushSolidBox(m.x0, 0, m.z0, m.x1, 1.5, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
+              const bw = (m.x1 - m.x0) / m.bays;
+              for (let b = 0; b <= m.bays; b++) {
+                const bx = m.x0 + b * bw;
+                pushLine([bx, m.y1, m.z0], [bx, m.y1, m.z1], PAL.groove, 1.4, 2);
+                pushLine([bx, 0, m.z0], [bx, m.y1, m.z0], PAL.groove, 1.1, 2);
+              }
+            } else if (m.kind === 'oven_base') {
+              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1 - 4, { top: PAL.doorTop, front: PAL.body, side: PAL.doorSide }, strokeCol, 2);
+              pushSolidBox(m.x0, m.y0, m.z1 - 4, m.x1, m.y1, m.z1, { top: PAL.body, front: PAL.doorSide, side: PAL.doorSide }, T.fg, 2);
+            } else if (m.kind === 'oven') {
+              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1 + 0.5, m.z1, { top: '#334155', front: '#0f172a', side: '#1e293b' }, T.c2, 2);
+            } else if (m.kind === 'cooktop') {
+              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, { top: '#0f172a', front: '#0f172a', side: '#0f172a' }, T.c2, 2);
+            } else if (m.kind === 'hood_wall') {
+              const cw = m.x1 - m.x0, chW = cw * 0.34, cxMid = (m.x0 + m.x1) / 2;
+              pushSolidBox(m.x0, 0, m.z0, m.x1, m.y1, m.z0 + 8, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, '#475569', 2);
+              pushSolidBox(cxMid - chW / 2, 0, m.z0 + 8, cxMid + chW / 2, 24, m.z1, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, '#475569', 2);
+            } else if (m.kind === 'hood_builtin') {
+              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, { top: PAL.doorTop, front: PAL.doorFront, side: PAL.doorSide }, strokeCol, 2);
+            } else if (m.kind === 'fridge') {
+              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, { top: shadeHex('#cbd5e1', 1.04), front: '#cbd5e1', side: '#94a3b8' }, T.c3, 2);
+            } else if (m.kind === 'appliance') {
+              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, '#334155', 2);
+            }
+          });
+        }
+
+        if (state.showCotas) {
+          const addDim3D = (a, b, text, color) => {
+            pushLine(a, b, color, 1.5, 3);
+            const pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
+            labels.push({ x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2, text, color });
+          };
+          addDim3D([0, lay.W + 26, 0], [lay.L, lay.W + 26, 0], `${lay.L} cm`, T.fg);
+          addDim3D([lay.L + 14, 0, 0], [lay.L + 14, lay.W, 0], `${lay.W} cm`, T.fg);
+          addDim3D([-12, 0, 0], [-12, 0, lay.H], `${lay.H} cm`, T.fg);
+          addDim3D([lay.pia.x0, lay.W + 10, 0], [lay.pia.x1, lay.W + 10, 0], `Pia ${lay.pia.w}`, T.c1);
+          addDim3D([lay.fogao.x0, lay.W + 10, 0], [lay.fogao.x1, lay.W + 10, 0], `Fogão ${lay.fogao.w}`, T.c2);
+          addDim3D([lay.geladeira.x0, lay.W + 10, 0], [lay.geladeira.x1, lay.W + 10, 0], `Gelad. ${lay.geladeira.w}`, T.c3);
+        }
+
+        const drawables = [];
+        faces.forEach(f => drawables.push({ kind: 'face', layer: f.layer, avgDepth: f.avgDepth, data: f }));
+        lines.forEach(l => drawables.push({ kind: 'line', layer: l.layer, avgDepth: l.avgDepth, data: l }));
+        drawables.sort((a, b) => (a.layer - b.layer) || (b.avgDepth - a.avgDepth));
+
+        drawables.forEach((item) => {
+          if (item.kind === 'face') {
+            const f = item.data;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(f.pts[0].x, f.pts[0].y);
+            for (let i = 1; i < f.pts.length; i++) ctx.lineTo(f.pts[i].x, f.pts[i].y);
+            ctx.closePath();
+            if (f.fill) { ctx.fillStyle = f.fill; ctx.fill(); }
+            if (f.stroke) {
+              if (f.dashed) ctx.setLineDash([5, 4]);
+              ctx.strokeStyle = f.stroke; ctx.lineWidth = f.lineWidth; ctx.stroke();
+            }
+            ctx.restore();
+          } else {
+            const l = item.data;
+            ctx.save();
+            if (l.dashed) ctx.setLineDash([5, 4]);
+            ctx.beginPath(); ctx.moveTo(l.pa.x, l.pa.y); ctx.lineTo(l.pb.x, l.pb.y);
+            ctx.strokeStyle = l.color; ctx.lineWidth = l.width; ctx.stroke();
+            ctx.restore();
+          }
+        });
+
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        labels.forEach((lb) => {
+          const tw = ctx.measureText(lb.text).width + 10;
+          ctx.fillStyle = hexOrColorWithAlpha(T.bg, 0.88);
+          ctx.strokeStyle = hexOrColorWithAlpha(lb.color, 0.55);
+          ctx.lineWidth = 1;
+          roundRect(ctx, lb.x - tw / 2, lb.y - 9, tw, 18, 4);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = lb.color;
+          ctx.fillText(lb.text, lb.x, lb.y + 0.5);
+        });
+
+        $('cam-readout').textContent = `${cam.perspective ? 'Perspectiva' : 'Axonométrica'} • ${Math.round(cam.zoom * 100)}%`;
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function renderSingle2D(viewName) {
+        const lay = getLayout(), T = getThemeColors(), PAL = getPalette(T);
+        if (viewName === 'planta') renderPlanta(lay, T, PAL);
+        if (viewName === 'elevacao') renderElevacao(lay, T, PAL);
+        if (viewName === 'corte') renderCorte(lay, T, PAL);
+      }
+
+      function renderAll() {
+        const lay = getLayout(), T = getThemeColors(), PAL = getPalette(T);
+        updateKPIsAndCatalog(lay);
+        renderElevacao(lay, T, PAL);
+        renderPlanta(lay, T, PAL);
+        renderCorte(lay, T, PAL);
+        render3D(lay, T, PAL);
+      }
+
+      function setActiveTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const on = btn.dataset.tab === tab;
+          btn.className = on
+            ? 'tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0 bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0 text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)]';
+        });
+
+        const p3d = $('panel-3d'), g2d = $('grid-2d'), pCat = $('panel-catalogo'), pOff = $('panel-ofertas');
+        const pPlanta = $('panel-planta'), pElev = $('panel-elevacao'), pCorte = $('panel-corte'), cWrap = $('canvas-wrap');
+        const isOfertas = tab === 'ofertas';
+
+        pCat.classList.toggle('hidden', tab !== 'catalogo');
+        pOff.classList.toggle('hidden', !isOfertas);
+        p3d.classList.toggle('hidden', tab !== 'combinado' && tab !== '3d');
+        g2d.classList.toggle('hidden', tab === '3d' || tab === 'catalogo' || isOfertas);
+        $('inspector-bar').classList.toggle('hidden', isOfertas);
+
+        const sidebar = $('sidebar-panel'), mainCol = $('main-col');
+        sidebar.classList.toggle('lg:hidden', isOfertas);
+        if (isOfertas) sidebar.classList.add('hidden');
+        mainCol.classList.toggle('lg:col-span-8', !isOfertas);
+        mainCol.classList.toggle('xl:col-span-9', !isOfertas);
+        mainCol.classList.toggle('lg:col-span-12', isOfertas);
+        mainCol.classList.toggle('xl:col-span-12', isOfertas);
+
+        if (isOfertas) {
+          renderOfertas();
+          return;
+        }
+
+        if (tab === 'combinado') {
+          pElev.classList.remove('hidden', 'xl:col-span-2');
+          pPlanta.classList.remove('hidden', 'xl:col-span-2');
+          pCorte.classList.remove('hidden');
+          cWrap.className = 'relative w-full h-[400px] sm:h-[460px] bg-[var(--background)]';
+        } else if (tab === 'elevacao') {
+          pElev.classList.remove('hidden'); pElev.classList.add('xl:col-span-2');
+          pPlanta.classList.add('hidden'); pCorte.classList.add('hidden');
+        } else if (tab === 'planta') {
+          pPlanta.classList.remove('hidden'); pPlanta.classList.add('xl:col-span-2');
+          pElev.classList.add('hidden'); pCorte.classList.add('hidden');
+        } else if (tab === 'corte') {
+          pCorte.classList.remove('hidden'); pElev.classList.add('hidden'); pPlanta.classList.add('hidden');
+        } else if (tab === '3d') {
+          cWrap.className = 'relative w-full h-[540px] sm:h-[640px] bg-[var(--background)]';
+        }
+        requestAnimationFrame(() => renderAll());
+      }
+
+      function bindNum(id, key) {
+        $(id).addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value);
+          if (!Number.isNaN(val)) { state[key] = val; renderAll(); }
+        });
+      }
+      bindNum('inp-temp-alt', 'tempAlt');
+      bindNum('inp-temp-prof', 'tempProf');
+      bindNum('inp-coifa-h', 'coifaAltura');
+      bindNum('inp-gel-alt', 'gelAlt');
+      bindNum('inp-comprimento', 'comprimento');
+      bindNum('inp-largura', 'largura');
+      bindNum('inp-pedireito', 'peDireito');
+      bindNum('inp-pedra', 'pedraPia');
+      bindNum('inp-fogao', 'vaoFogao');
+      bindNum('inp-geladeira', 'vaoGeladeira');
+      bindNum('inp-prof-pedra', 'profPedra');
+      bindNum('inp-alt-pedra', 'alturaPedra');
+      bindNum('inp-cuba-l', 'cubaL');
+      bindNum('inp-cuba-dir', 'cubaDistDir');
+
+      $('inp-cor').addEventListener('change', (e) => { state.corNice = e.target.value; renderAll(); });
+      $('inp-esq-modo').addEventListener('change', (e) => { state.esqModo = e.target.value; renderAll(); });
+      $('inp-aereo-alt').addEventListener('change', (e) => { state.aereoAlt = parseInt(e.target.value, 10); renderAll(); });
+      $('inp-aereo-estilo').addEventListener('change', (e) => { state.aereoEstilo = e.target.value; renderAll(); });
+      $('inp-coifa').addEventListener('change', (e) => { state.coifaTipo = e.target.value; renderAll(); });
+      $('inp-nicho-temperos').addEventListener('change', (e) => {
+        state.nichoTemperos = e.target.checked;
+        $('temperos-fields').classList.toggle('hidden', !state.nichoTemperos);
+        renderAll();
+      });
+      $('inp-snap').addEventListener('change', (e) => { state.snapRuler = e.target.checked; });
+
+      [['tog-moveis', 'showMoveis'], ['tog-cotas', 'showCotas'], ['tog-grade', 'showGrade'], ['tog-infra', 'showInfra'], ['tog-mesa', 'mesaOposta']].forEach(([id, k]) => {
+        $(id).addEventListener('change', (e) => { state[k] = e.target.checked; renderAll(); });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+      document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => setActiveTab(btn.dataset.tab)));
+      $('btn-mobile-settings').addEventListener('click', () => $('sidebar-panel').classList.toggle('hidden'));
+
+      $('btn-ruler').addEventListener('click', () => {
+        rulerMode = !rulerMode;
+        $('btn-ruler').textContent = rulerMode ? 'Régua 2D: Ligada' : 'Régua 2D: Desligada';
+        $('btn-ruler').classList.toggle('bg-[var(--primary)]', rulerMode);
+        $('btn-ruler').classList.toggle('text-[var(--primary-foreground)]', rulerMode);
+        $('btn-clear-ruler').classList.toggle('hidden', !rulerMode);
+        updateRulerReadout('elevacao');
+        renderAll();
+      });
+      $('btn-clear-ruler').addEventListener('click', () => {
+        rulerPoints = { planta: [], elevacao: [], corte: [] };
+        rulerHover = { planta: null, elevacao: null, corte: null };
+        updateRulerReadout('elevacao');
+        renderAll();
+      });
+
+      $('btn-reset').addEventListener('click', () => {
+        Object.assign(state, DEFAULTS);
+        activePreset = 'nice_completo';
+        cam.yaw = 0.56; cam.pitch = 0.44; cam.zoom = 1.0; cam.panX = 0; cam.panY = 0;
+        syncInputsFromState();
+        renderAll();
+        showToast('Configuração padrão restaurada.');
+      });
+
+      $('btn-copy-summary').addEventListener('click', async () => {
+        const lay = getLayout();
+        const lines = [
+          `### Projeto Cozinha (${lay.L}×${lay.W}×${lay.H} cm) — Madesa Nice`,
+          ...lay.modules.map(m => `- ${m.name} (${m.ref}): ${Math.round(m.x1 - m.x0)}×${Math.round(m.y1 - m.y0)}×${Math.round(m.z1 - m.z0)} cm [X ${m.x0}–${m.x1}, Z ${m.z0}–${m.z1}]`)
+        ];
+        try {
+          await navigator.clipboard.writeText(lines.join('\n'));
+          showToast('Lista de módulos e medidas copiada!');
+        } catch {
+          showToast('Resumo gerado.');
+        }
+      });
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.add('opacity-0', 'translate-y-2'), 2400);
+      }
+
+      document.querySelectorAll('.cam-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.cam;
+          cam.panX = 0; cam.panY = 0;
+          if (p === 'iso')    { cam.yaw = 0.56;  cam.pitch = 0.44; cam.zoom = 1.0; }
+          if (p === 'front')  { cam.yaw = 0.0;   cam.pitch = 0.06; cam.zoom = 1.05; }
+          if (p === 'top')    { cam.yaw = 0.0;   cam.pitch = 1.48; cam.zoom = 1.05; }
+          if (p === 'side')   { cam.yaw = -1.57; cam.pitch = 0.12; cam.zoom = 1.1; }
+          if (p === 'inside') { cam.yaw = 0.45;  cam.pitch = 0.16; cam.zoom = 1.4; }
+          render3D(getLayout(), getThemeColors(), getPalette(getThemeColors()));
+        });
+      });
+
+      $('btn-proj').addEventListener('click', () => {
+        cam.perspective = !cam.perspective;
+        $('btn-proj').textContent = cam.perspective ? 'Perspectiva' : 'Axonométrica';
+        render3D(getLayout(), getThemeColors(), getPalette(getThemeColors()));
+      });
+      $('btn-cutaway').addEventListener('click', () => {
+        cam.cutaway = !cam.cutaway;
+        $('btn-cutaway').textContent = cam.cutaway ? 'Paredes: Auto' : 'Paredes: Todas';
+        render3D(getLayout(), getThemeColors(), getPalette(getThemeColors()));
+      });
+      $('btn-zoom-in').addEventListener('click', () => {
+        cam.zoom = Math.min(2.6, cam.zoom * 1.15);
+        render3D(getLayout(), getThemeColors(), getPalette(getThemeColors()));
+      });
+      $('btn-zoom-out').addEventListener('click', () => {
+        cam.zoom = Math.max(0.5, cam.zoom / 1.15);
+        render3D(getLayout(), getThemeColors(), getPalette(getThemeColors()));
+      });
+
+      const canvas3d = $('canvas-3d');
+      let dragging = false, dragMode = 'orbit', lastX = 0, lastY = 0;
+      canvas3d.addEventListener('contextmenu', (e) => e.preventDefault());
+      canvas3d.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+        lastX = e.clientX; lastY = e.clientY;
+        canvas3d.setPointerCapture(e.pointerId);
+      });
+      canvas3d.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        if (dragMode === 'pan') { cam.panX += dx; cam.panY += dy; }
+        else { cam.yaw -= dx * 0.008; cam.pitch = Math.max(-1.45, Math.min(1.52, cam.pitch + dy * 0.008)); }
+        render3D(getLayout(), getThemeColors(), getPalette(getThemeColors()));
+      });
+      canvas3d.addEventListener('pointerup', () => { dragging = false; });
+      canvas3d.addEventListener('pointercancel', () => { dragging = false; });
+      canvas3d.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        cam.zoom = Math.max(0.45, Math.min(2.8, cam.zoom * (e.deltaY < 0 ? 1.09 : 0.92)));
+        render3D(getLayout(), getThemeColors(), getPalette(getThemeColors()));
+      }, { passive: false });
+
+      attachSvgInteraction('svg-planta', 'planta');
+      attachSvgInteraction('svg-elevacao', 'elevacao');
+      attachSvgInteraction('svg-corte', 'corte');
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => render3D(getLayout(), getThemeColors(), getPalette(getThemeColors()))).observe($('canvas-wrap'));
+      }
+      window.addEventListener('themechange', renderAll);
+
+      // ============================================================
+      // ABA OFERTAS & COMPRAS — MÓVEIS (9 PEÇAS) + ELETROS 220V
+      // ============================================================
+      const OFFERS_STORAGE_KEY = 'cozinha_ofertas_state_v1';
+      const MOVEIS_COMPRAS = [
+        {
+          id: 'm_balcao_120',
+          nome: '1. Balcão de Pia 120 cm (sem tampo / tampo removível)',
+          linha: 'Madesa Nice',
+          medidas: '120 × 52 × 84 cm',
+          posicao: 'Sob pedra à direita (X 44–164) • 3 gavetas esq. + 2 portas dir. livrando cuba',
+          faixaAtual: 'R$ 440 – R$ 590',
+          refPrice: 515,
+          cheioPrice: 650,
+          alvoTexto: '≤ R$ 450 – R$ 500 (à vista/Pix)',
+          status: 'no_alvo',
+          obs: 'Pix na loja oficial Madesa costuma dar ~15% off; conferir versão sem tampo ou com tampo removível.',
+          links: [
+            { label: 'Madesa Oficial', url: 'https://www.madesa.com/busca?q=balcao+pia+120+nice' },
+            { label: 'Zoom', url: 'https://www.zoom.com.br/search?q=balcao+pia+120cm+madesa+nice' },
+            { label: 'Mercado Livre', url: 'https://lista.mercadolivre.com.br/balcao-pia-120cm-madesa-nice' },
+            { label: 'MadeiraMadeira', url: 'https://www.madeiramadeira.com.br/busca?q=balcao+pia+120+madesa+nice' }
+          ]
+        },
+        {
+          id: 'm_balcao_40',
+          nome: '2. Balcão Auxiliar 40 cm (1 Porta)',
+          linha: 'Madesa Nice',
+          medidas: '40 × 52 × 84 cm',
+          posicao: 'Sob pedra à esquerda (X 4–44) • deixa 4 cm de pingadeira de cada lado',
+          faixaAtual: 'R$ 180 – R$ 260',
+          refPrice: 220,
+          cheioPrice: 380,
+          alvoTexto: '≤ R$ 240 – R$ 280',
+          status: 'no_alvo',
+          obs: 'Confirmar exatamente a mesma cor (Cinza / Crema / Branco) do balcão de 120 cm.',
+          links: [
+            { label: 'Madesa Oficial', url: 'https://www.madesa.com/busca?q=balcao+40+nice' },
+            { label: 'Zoom', url: 'https://www.zoom.com.br/search?q=balcao+40cm+madesa+nice' },
+            { label: 'Mercado Livre', url: 'https://lista.mercadolivre.com.br/balcao-40cm-madesa-nice' },
+            { label: 'MadeiraMadeira', url: 'https://www.madeiramadeira.com.br/busca?q=balcao+40cm+madesa+nice' }
+          ]
+        },
+        {
+          id: 'm_balcao_forno_80',
+          nome: '3. Balcão Forno Embutir + Cooktop 80 cm c/ Tampo',
+          linha: 'Madesa Ágata ou Glamy',
+          medidas: '80 × 60 × 84 cm',
+          posicao: 'Vão fogão (X 171,5–251,5) • Prof. 60 cm obrigatória p/ forno + tampo p/ cooktop',
+          faixaAtual: 'R$ 550 – R$ 750',
+          refPrice: 620,
+          cheioPrice: 850,
+          alvoTexto: '≤ R$ 580 – R$ 650 (c/ tampo)',
+          status: 'no_alvo',
+          obs: 'Sem tampo sai entre R$ 350–530; o tampo MDP permite recorte na medida do cooktop de indução 60 cm.',
+          links: [
+            { label: 'Madesa Oficial', url: 'https://www.madesa.com/busca?q=balcao+forno+cooktop+80+agata' },
+            { label: 'Zoom', url: 'https://www.zoom.com.br/search?q=balcao+forno+80cm+madesa+agata' },
+            { label: 'Mercado Livre', url: 'https://lista.mercadolivre.com.br/balcao-forno-80cm-madesa-agata' },
+            { label: 'MadeiraMadeira', url: 'https://www.madeiramadeira.com.br/busca?q=balcao+forno+80cm+madesa' }
+          ]
+        },
+        {
+          id: 'm_aereo_120',
+          nome: '4. Armário Aéreo Pia 120 cm (2 Portas Lisas ou Vidro)',
+          linha: 'Madesa Nice',
+          medidas: '120 × 31 × 66 cm',
+          posicao: 'Parede fundo sobre pia (X 35–155, Z 178–244) • Alinhado no topo em 244 cm',
+          faixaAtual: 'R$ 280 – R$ 380',
+          refPrice: 340,
+          cheioPrice: 480,
+          alvoTexto: '≤ R$ 330 – R$ 390',
+          status: 'no_alvo',
+          obs: 'Profundidade reduzida de 31 cm evita bater a cabeça ao usar a pia.',
+          links: [
+            { label: 'Madesa Oficial', url: 'https://www.madesa.com/busca?q=aereo+120+nice' },
+            { label: 'Zoom', url: 'https://www.zoom.com.br/search?q=armario+aereo+120cm+madesa+nice' },
+            { label: 'Mercado Livre', url: 'https://lista.mercadolivre.com.br/armario-aereo-120cm-madesa-nice' },
+            { label: 'MadeiraMadeira', url: 'https://www.madeiramadeira.com.br/busca?q=aereo+120+madesa+nice' }
+          ]
+        },
+        {
+          id: 'm_aereo_80',
+          nome: '5. Armário Aéreo Fogão 80 cm (2 Portas ou Basculante)',
+          linha: 'Madesa Nice',
+          medidas: '80 × 31 × 66 cm',
+          posicao: 'Sobre depurador slim (X 175–255, Z 178–244) • Interior 100% livre sem duto',
+          faixaAtual: 'R$ 250 – R$ 370',
+          refPrice: 300,
+          cheioPrice: 370,
+          alvoTexto: '≤ R$ 240 – R$ 290',
+          status: 'proximo',
+          obs: 'Na loja Madesa há variações de 80 cm basculante (R$ 210–270) e 2 portas (66 cm alt.).',
+          links: [
+            { label: 'Madesa Oficial', url: 'https://www.madesa.com/busca?q=aereo+80+nice' },
+            { label: 'Zoom', url: 'https://www.zoom.com.br/search?q=armario+aereo+80cm+madesa+nice' },
+            { label: 'Mercado Livre', url: 'https://lista.mercadolivre.com.br/armario-aereo-80cm-madesa-nice' },
+            { label: 'MadeiraMadeira', url: 'https://www.madeiramadeira.com.br/busca?q=aereo+80+madesa+nice' }
+          ]
+        },
+        {
+          id: 'm_aereo_gel_80',
+          nome: '6. Armário Aéreo Geladeira 80 cm (1 Porta Basculante)',
+          linha: 'Madesa Nice / Ágata',
+          medidas: '80 × 31 × 33 cm',
+          posicao: 'Sobre vão da geladeira (X 255–335, Z 211–244) • Pistão a gás',
+          faixaAtual: 'R$ 210 – R$ 270',
+          refPrice: 240,
+          cheioPrice: 350,
+          alvoTexto: '≤ R$ 210 – R$ 260',
+          status: 'no_alvo',
+          obs: 'Se não achar na cor exata da Nice, o aéreo basculante 80 cm da linha Ágata/Vik é compatível no vão.',
+          links: [
+            { label: 'Madesa Oficial', url: 'https://www.madesa.com/busca?q=aereo+geladeira+80' },
+            { label: 'Zoom', url: 'https://www.zoom.com.br/search?q=armario+aereo+geladeira+80cm+madesa' },
+            { label: 'Mercado Livre', url: 'https://lista.mercadolivre.com.br/aereo-geladeira-80cm-madesa' },
+            { label: 'MadeiraMadeira', url: 'https://www.madeiramadeira.com.br/busca?q=aereo+geladeira+80+madesa' }
+          ]
+        },
+        {
+          id: 'm_adega_20',
+          nome: '7. Nicho Vertical / Adega 20 cm (4 Nichos)',
+          linha: 'Madesa Nice / Ágata / Glamy',
+          medidas: '20 × 31 × 66 cm',
+          posicao: 'Entre aéreo da pia e aéreo do fogão (X 155–175, Z 178–244)',
+          faixaAtual: 'R$ 200 – R$ 270',
+          refPrice: 210,
+          cheioPrice: 270,
+          alvoTexto: '≤ R$ 180 – R$ 210 (Pix)',
+          status: 'no_alvo',
+          obs: 'Fecha o vão de 20 cm entre o aéreo de 120 cm e o de 80 cm com aproveitamento para garrafas/potes.',
+          links: [
+            { label: 'Madesa Oficial', url: 'https://www.madesa.com/busca?q=adega+20cm' },
+            { label: 'Zoom', url: 'https://www.zoom.com.br/search?q=adega+20cm+madesa+agata' },
+            { label: 'Mercado Livre', url: 'https://lista.mercadolivre.com.br/adega-20cm-madesa' },
+            { label: 'MadeiraMadeira', url: 'https://www.madeiramadeira.com.br/busca?q=adega+20cm+madesa' }
+          ]
+        },
+        {
+          id: 'm_nicho_temperos',
+          nome: '8. Módulo Aberto / Prateleira para Temperos',
+          linha: 'Madesa Avulso / Marcenaria',
+          medidas: '120 × 18 × 25 cm',
+          posicao: 'Abaixo do aéreo da pia (X 35–155, Z 151–176) • Mantém 63 cm livres acima da pedra',
+          faixaAtual: 'R$ 100 – R$ 220',
+          refPrice: 140,
+          cheioPrice: 220,
+          alvoTexto: '≤ R$ 90 – R$ 150',
+          status: 'proximo',
+          obs: 'Prateleira/nicho aberto de meia profundidade (18 cm) não atrapalha a torneira nem o filtro.',
+          links: [
+            { label: 'Madesa Oficial', url: 'https://www.madesa.com/busca?q=nicho+cozinha' },
+            { label: 'Zoom', url: 'https://www.zoom.com.br/search?q=nicho+prateleira+temperos+120cm' },
+            { label: 'Mercado Livre', url: 'https://lista.mercadolivre.com.br/nicho-prateleira-cozinha-120cm' },
+            { label: 'MadeiraMadeira', url: 'https://www.madeiramadeira.com.br/busca?q=prateleira+nicho+cozinha+120cm' }
+          ]
+        },
+        {
+          id: 'm_parede_esq',
+          nome: '9. Parede Esquerda: Nicho Micro-ondas + Armário Lateral',
+          linha: 'Madesa Aéreo 60 cm / Sob Medida',
+          medidas: '35×31×112 cm ou 60×31×66 cm',
+          posicao: 'Sobre pedra à esq. (X 0–36) • Livra aéreos de fundo (Y 0–31) e quadro elétrico (Z 206–244)',
+          faixaAtual: 'R$ 180 – R$ 320 (aéreo) / R$ 300–600',
+          refPrice: 350,
+          cheioPrice: 600,
+          alvoTexto: '≤ R$ 190 – R$ 230 (aéreo 60)',
+          status: 'no_alvo',
+          obs: 'Pode usar aéreo de 60 cm aberto/correr ou módulo frontal de 35 cm (Y 33–68) com recorte traseiro para o quadro.',
+          links: [
+            { label: 'Madesa Oficial', url: 'https://www.madesa.com/busca?q=aereo+60+nice' },
+            { label: 'Zoom', url: 'https://www.zoom.com.br/search?q=armario+aereo+60cm+madesa' },
+            { label: 'Mercado Livre', url: 'https://lista.mercadolivre.com.br/nicho-microondas-parede' },
+            { label: 'MadeiraMadeira', url: 'https://www.madeiramadeira.com.br/busca?q=aereo+60cm+madesa' }
+          ]
+        }
+      ];
+
+      const ELETROS_CATEGORIAS = [
+        {
+          catId: 'geladeira',
+          titulo: 'Geladeira / Refrigerador ≥ 400 L (220V)',
+          regra: 'Vão 80 cm L × aéreo em Z 211 cm • Corredor de 152 cm (quanto menor a profundidade, melhor).',
+          defaultModel: 'if44s',
+          modelos: [
+            {
+              id: 'if44s',
+              nome: 'Electrolux IF44S (400 L Inverter AutoSense)',
+              badge: 'Recomendado corredor 152 cm',
+              specs: '60,4 × 185 × 71,2 cm • Menor profundidade (71,2 cm) e ~19,6 cm de folga lateral',
+              faixaAtual: 'R$ 2.700 – R$ 3.300',
+              refPrice: 2799,
+              cheioPrice: 3500,
+              alvoTexto: '≤ R$ 2.750 – R$ 2.950',
+              status: 'no_alvo',
+              query: 'geladeira electrolux if44s 220v',
+              magaluSlug: 'geladeira-electrolux-if44s-220v'
+            },
+            {
+              id: 'tf70s',
+              nome: 'Electrolux TF70S (431/432 L Duplex AutoSense)',
+              badge: 'Maior freezer (~128 L)',
+              specs: '70,0 × 179 × 73,2 cm • Ótima folga vertical (32 cm abaixo do aéreo)',
+              faixaAtual: 'R$ 2.990 – R$ 4.300',
+              refPrice: 2990,
+              cheioPrice: 4300,
+              alvoTexto: '≤ R$ 2.650 – R$ 2.800',
+              status: 'proximo',
+              query: 'geladeira electrolux tf70s 220v',
+              magaluSlug: 'geladeira-electrolux-tf70s-220v'
+            },
+            {
+              id: 'brm54',
+              nome: 'Brastemp BRM54 (400 L Duplex Freeze Control)',
+              badge: 'Mais estreita (62,1 cm)',
+              specs: '62,1 × 185 × 75,5 cm • Excelente folga lateral no vão de 80 cm',
+              faixaAtual: 'R$ 2.800 – R$ 3.500',
+              refPrice: 2999,
+              cheioPrice: 3500,
+              alvoTexto: '≤ R$ 2.450 – R$ 2.650',
+              status: 'aguardar',
+              query: 'geladeira brastemp brm54 220v',
+              magaluSlug: 'geladeira-brastemp-brm54-220v'
+            },
+            {
+              id: 'nrbb53',
+              nome: 'Panasonic NR-BB53 (425 L Inverse Inverter A+++)',
+              badge: 'Mais econômica A+++',
+              specs: '69,5 × 185,4 × 75,8 cm • Não é bivolt: conferir 220V antes de fechar',
+              faixaAtual: 'R$ 3.800 – R$ 4.900',
+              refPrice: 3899,
+              cheioPrice: 4900,
+              alvoTexto: '≤ R$ 3.100 – R$ 3.299',
+              status: 'aguardar',
+              query: 'geladeira panasonic nr-bb53 220v',
+              magaluSlug: 'geladeira-panasonic-nr-bb53-220v'
+            }
+          ]
+        },
+        {
+          catId: 'cooktop',
+          titulo: 'Cooktop de Indução 4 Bocas (~60 cm, 220V)',
+          regra: 'Exige circuito dedicado 220V (disjuntor 32–40A) e tampo com recorte sobre o balcão 80×60 cm.',
+          defaultModel: 'midea_even',
+          modelos: [
+            {
+              id: 'midea_even',
+              nome: 'Midea Even Pro (CYC40P2 / CFBE42) 4 Bocas',
+              badge: 'Recomendado custo-benefício',
+              specs: '220V • Controle touch/slider, função Turbo e estabilidade Even Pro',
+              faixaAtual: 'R$ 1.450 – R$ 1.600',
+              refPrice: 1499,
+              cheioPrice: 1650,
+              alvoTexto: '≤ R$ 999 – R$ 1.150',
+              status: 'aguardar',
+              query: 'cooktop inducao 4 bocas midea even pro 220v',
+              magaluSlug: 'cooktop-inducao-midea-even-pro-220v'
+            },
+            {
+              id: 'philco_pctq1',
+              nome: 'Philco PCTQ1 (4 Bocas Indução)',
+              badge: 'Entrada',
+              specs: '220V • Mesa vitrocerâmica ~59 cm, 9 níveis de potência',
+              faixaAtual: 'R$ 1.430 – R$ 1.680',
+              refPrice: 1439,
+              cheioPrice: 1680,
+              alvoTexto: '≤ R$ 850 – R$ 950',
+              status: 'aguardar',
+              query: 'cooktop inducao philco pctq1 4 bocas 220v',
+              magaluSlug: 'cooktop-inducao-philco-pctq1-220v'
+            },
+            {
+              id: 'fischer_ind',
+              nome: 'Fischer 4 Bocas Indução Touch',
+              badge: 'Boa rede SC',
+              specs: '220V • Assistência técnica ampla em SC, mesa vitrocerâmica ~59 cm',
+              faixaAtual: 'R$ 1.750 – R$ 2.000',
+              refPrice: 1799,
+              cheioPrice: 2000,
+              alvoTexto: '≤ R$ 1.150 – R$ 1.250',
+              status: 'aguardar',
+              query: 'cooktop inducao fischer 4 bocas 220v',
+              magaluSlug: 'cooktop-inducao-fischer-4-bocas-220v'
+            },
+            {
+              id: 'ie60p',
+              nome: 'Electrolux Experience IE60P (4 Zonas Unicook)',
+              badge: 'Premium',
+              specs: '220V • Zona flexível Unicook; hoje em faixa cheia, aguardar queda expressiva',
+              faixaAtual: 'R$ 4.700 – R$ 5.150',
+              refPrice: 4873,
+              cheioPrice: 5150,
+              alvoTexto: '≤ R$ 1.600 – R$ 2.200',
+              status: 'aguardar',
+              query: 'cooktop inducao electrolux ie60p 220v',
+              magaluSlug: 'cooktop-inducao-electrolux-ie60p-220v'
+            }
+          ]
+        },
+        {
+          catId: 'forno',
+          titulo: 'Forno Elétrico de Embutir (Nicho 60 cm, 220V)',
+          regra: 'Instalado sob o cooktop no balcão 80×60 cm mantendo vão de ventilação traseira/inferior.',
+          defaultModel: 'oe8el',
+          modelos: [
+            {
+              id: 'oe8el',
+              nome: 'Electrolux Efficient OE8EL (80 L PerfectCook)',
+              badge: 'Recomendado custo-benefício',
+              specs: '80 L • 220V • Cavidade selada PerfectCook, ótimo volume interno',
+              faixaAtual: 'R$ 1.650 – R$ 1.770',
+              refPrice: 1689,
+              cheioPrice: 2300,
+              alvoTexto: '≤ R$ 1.500 – R$ 1.700',
+              status: 'no_alvo',
+              query: 'forno embutir eletrico electrolux oe8el 80l 220v',
+              magaluSlug: 'forno-embutir-electrolux-oe8el-220v'
+            },
+            {
+              id: 'cob47',
+              nome: 'Consul COB47BE / COB84 (47 L / 84 L)',
+              badge: 'Melhor preço hoje',
+              specs: '47 L / 84 L • 220V • Embutir padrão 60 cm com timer e grill',
+              faixaAtual: 'R$ 1.150 – R$ 1.390',
+              refPrice: 1249,
+              cheioPrice: 1800,
+              alvoTexto: '≤ R$ 1.000 – R$ 1.300',
+              status: 'no_alvo',
+              query: 'forno embutir eletrico consul cob47 220v',
+              magaluSlug: 'forno-embutir-consul-cob47-220v'
+            },
+            {
+              id: 'fitline',
+              nome: 'Fischer Fit Line (48 L Embutir)',
+              badge: 'Compacto / Rede SC',
+              specs: '48 L • 220V • Opção compacta de entrada com assistência fácil em SC',
+              faixaAtual: 'R$ 1.450 – R$ 1.750',
+              refPrice: 1499,
+              cheioPrice: 1750,
+              alvoTexto: '≤ R$ 1.100 – R$ 1.350',
+              status: 'proximo',
+              query: 'forno embutir eletrico fischer fit line 48l 220v',
+              magaluSlug: 'forno-embutir-fischer-fit-line-220v'
+            },
+            {
+              id: 'midea_78',
+              nome: 'Midea 78 L Digital Embutir',
+              badge: 'Boa capacidade',
+              specs: '78 L • 220V • Painel digital, convecção e bom custo-benefício',
+              faixaAtual: 'R$ 1.600 – R$ 1.950',
+              refPrice: 1650,
+              cheioPrice: 1950,
+              alvoTexto: '≤ R$ 1.200 – R$ 1.500',
+              status: 'proximo',
+              query: 'forno embutir eletrico midea 78l 220v',
+              magaluSlug: 'forno-embutir-midea-78l-220v'
+            },
+            {
+              id: 'oe8ea',
+              nome: 'Electrolux Experience Air Fryer OE8EA (80 L)',
+              badge: 'Função Air Fryer',
+              specs: '80 L • 220V • Convecção + Air Fryer integrada',
+              faixaAtual: 'R$ 2.300 – R$ 2.800',
+              refPrice: 2399,
+              cheioPrice: 2800,
+              alvoTexto: '≤ R$ 1.800 – R$ 2.100',
+              status: 'aguardar',
+              query: 'forno embutir electrolux oe8ea 80l 220v',
+              magaluSlug: 'forno-embutir-electrolux-oe8ea-220v'
+            }
+          ]
+        },
+        {
+          catId: 'depurador',
+          titulo: 'Depurador Slim (Recirculação sem Duto, 220V)',
+          regra: 'Modelo de 80 cm alinha exatamente ao aéreo 80 cm e balcão 80 cm, mantendo 100% do armário útil.',
+          defaultModel: 'suggar_80',
+          modelos: [
+            {
+              id: 'suggar_80',
+              nome: 'Suggar Slim 80 cm (DPS181 / DPS182)',
+              badge: 'Recomendado 80 cm',
+              specs: '80 × 48 × 8,5 cm • 430 m³/h • Conferir versão 220V na seleção',
+              faixaAtual: 'R$ 430 – R$ 600',
+              refPrice: 449,
+              cheioPrice: 650,
+              alvoTexto: '≤ R$ 380 – R$ 450',
+              status: 'no_alvo',
+              query: 'depurador suggar slim 80cm 220v',
+              magaluSlug: 'depurador-suggar-slim-80cm-220v'
+            },
+            {
+              id: 'colormaq_80',
+              nome: 'Colormaq Cook 80 cm Slim',
+              badge: 'Entrada 80 cm',
+              specs: '80 cm • 220V • Recirculação simples de entrada',
+              faixaAtual: 'R$ 380 – R$ 480',
+              refPrice: 399,
+              cheioPrice: 480,
+              alvoTexto: '≤ R$ 330 – R$ 360',
+              status: 'proximo',
+              query: 'depurador colormaq 80cm 220v',
+              magaluSlug: 'depurador-colormaq-80cm-220v'
+            },
+            {
+              id: 'de80x',
+              nome: 'Electrolux DE80X (80 cm Inox)',
+              badge: 'Acabamento Inox',
+              specs: '80 cm • 220V • Máscara captadora frontal e filtro carvão',
+              faixaAtual: 'R$ 600 – R$ 800',
+              refPrice: 629,
+              cheioPrice: 800,
+              alvoTexto: '≤ R$ 500 – R$ 580',
+              status: 'proximo',
+              query: 'depurador electrolux de80x 80cm 220v',
+              magaluSlug: 'depurador-electrolux-de80x-220v'
+            },
+            {
+              id: 'suggar_60',
+              nome: 'Suggar Slim 60 cm (DPS161 / DPS162)',
+              badge: 'Alternativa 60 cm',
+              specs: '60 × 48 × 8,5 cm • 220V • Usar se preferir módulo superior de 60 cm',
+              faixaAtual: 'R$ 350 – R$ 500',
+              refPrice: 369,
+              cheioPrice: 500,
+              alvoTexto: '≤ R$ 320 – R$ 360',
+              status: 'no_alvo',
+              query: 'depurador suggar slim 60cm 220v',
+              magaluSlug: 'depurador-suggar-slim-60cm-220v'
+            }
+          ]
+        }
+      ];
+
+      function loadOffersState() {
+        const def = {
+          bought: {},
+          selectedModels: {
+            geladeira: 'if44s',
+            cooktop: 'midea_even',
+            forno: 'oe8el',
+            depurador: 'suggar_80'
+          },
+          filter: 'todos',
+          search: ''
+        };
+        try {
+          const raw = localStorage.getItem(OFFERS_STORAGE_KEY);
+          if (!raw) return def;
+          const parsed = JSON.parse(raw);
+          return {
+            bought: Object.assign({}, parsed.bought || {}),
+            selectedModels: Object.assign({}, def.selectedModels, parsed.selectedModels || {}),
+            filter: parsed.filter || 'todos',
+            search: parsed.search || ''
+          };
+        } catch {
+          return def;
+        }
+      }
+
+      const offersState = loadOffersState();
+
+      function saveOffersState() {
+        try {
+          localStorage.setItem(OFFERS_STORAGE_KEY, JSON.stringify({
+            bought: offersState.bought,
+            selectedModels: offersState.selectedModels,
+            filter: offersState.filter,
+            search: offersState.search
+          }));
+        } catch { /* storage indisponível em preview isolado */ }
+      }
+
+      function fmtBRL(v) {
+        return 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+      }
+
+      function escHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function statusBadgeHtml(status) {
+        if (status === 'no_alvo') {
+          return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/30">No Alvo</span>';
+        }
+        if (status === 'proximo') {
+          return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--warning)]/15 text-[var(--warning)] border border-[var(--warning)]/30">Próximo</span>';
+        }
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">Aguardar</span>';
+      }
+
+      function buildApplianceLinks(query, magaluSlug) {
+        const q = encodeURIComponent(query);
+        return [
+          { label: 'Zoom', url: 'https://www.zoom.com.br/search?q=' + q },
+          { label: 'Buscapé', url: 'https://www.buscape.com.br/search?q=' + q },
+          { label: 'Magalu', url: 'https://www.magazineluiza.com.br/busca/' + encodeURIComponent(magaluSlug) + '/' },
+          { label: 'Amazon', url: 'https://www.amazon.com.br/s?k=' + q },
+          { label: 'Promobit', url: 'https://www.promobit.com.br/buscar?q=' + q }
+        ];
+      }
+
+      function renderLinkPills(links) {
+        return '<div class="flex flex-wrap gap-1.5">' + links.map((l) =>
+          '<a href="' + escHtml(l.url) + '" target="_blank" rel="noopener noreferrer" ' +
+          'class="inline-flex items-center px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition">' +
+          escHtml(l.label) + ' ↗</a>'
+        ).join('') + '</div>';
+      }
+
+      function renderOfertas() {
+        document.querySelectorAll('.off-filter-btn').forEach((btn) => {
+          const on = btn.dataset.offFilter === offersState.filter;
+          btn.className = on
+            ? 'off-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'off-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)]';
+        });
+
+        let moveisTotal = 0, moveisBoughtCount = 0, moveisRemaining = 0, moveisCheio = 0, noAlvoCount = 0;
+        MOVEIS_COMPRAS.forEach((m) => {
+          const bought = !!offersState.bought[m.id];
+          moveisTotal += m.refPrice;
+          moveisCheio += m.cheioPrice;
+          if (bought) moveisBoughtCount++;
+          else moveisRemaining += m.refPrice;
+          if (m.status === 'no_alvo') noAlvoCount++;
+        });
+
+        let eletrosTotal = 0, eletrosBoughtCount = 0, eletrosRemaining = 0, eletrosCheio = 0;
+        ELETROS_CATEGORIAS.forEach((cat) => {
+          const selId = offersState.selectedModels[cat.catId] || cat.defaultModel;
+          const mod = cat.modelos.find((x) => x.id === selId) || cat.modelos[0];
+          const bought = !!offersState.bought['cat_' + cat.catId];
+          eletrosTotal += mod.refPrice;
+          eletrosCheio += mod.cheioPrice;
+          if (bought) eletrosBoughtCount++;
+          else eletrosRemaining += mod.refPrice;
+          if (cat.modelos.some((x) => x.status === 'no_alvo')) noAlvoCount++;
+        });
+
+        const totalGeral = moveisTotal + eletrosTotal;
+        const faltaGastar = moveisRemaining + eletrosRemaining;
+        const economiaEst = Math.max(0, (moveisCheio + eletrosCheio) - totalGeral);
+
+        $('kpi-off-moveis').textContent = fmtBRL(moveisTotal);
+        $('kpi-off-moveis-sub').textContent = moveisBoughtCount + '/9 compradas';
+        $('kpi-off-eletros').textContent = fmtBRL(eletrosTotal);
+        $('kpi-off-eletros-sub').textContent = eletrosBoughtCount + '/4 comprados';
+        $('kpi-off-total').textContent = fmtBRL(totalGeral);
+        $('kpi-off-total-sub').textContent = 'Falta ' + fmtBRL(faltaGastar) + ' + frete';
+        $('kpi-off-alvos').textContent = noAlvoCount + ' itens/cats';
+        $('kpi-off-alvos-sub').textContent = 'Econ. ~' + fmtBRL(economiaEst);
+
+        const q = (offersState.search || '').trim().toLowerCase();
+        const f = offersState.filter || 'todos';
+        const parts = [];
+
+        if (f !== 'eletros') {
+          const movFiltrados = MOVEIS_COMPRAS.filter((m) => {
+            const bought = !!offersState.bought[m.id];
+            if (f === 'no_alvo' && m.status !== 'no_alvo') return false;
+            if (f === 'pendentes' && bought) return false;
+            if (f === 'comprados' && !bought) return false;
+            if (q) {
+              const hay = (m.nome + ' ' + m.linha + ' ' + m.medidas + ' ' + m.posicao + ' ' + m.obs).toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+
+          if (movFiltrados.length || f === 'moveis' || f === 'todos') {
+            parts.push(
+              '<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                  '<div>' +
+                    '<h3 class="text-sm font-semibold text-[var(--foreground)]">1. Móveis Modulados — Lista Completa das 9 Peças</h3>' +
+                    '<p class="text-xs text-[var(--muted-foreground)]">Base Madesa Nice (portas lisas sem puxador saliente) + Balcão Forno 80×60 cm Madesa Ágata/Glamy.</p>' +
+                  '</div>' +
+                  '<span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)]">' +
+                    movFiltrados.length + ' de 9 peças • Subtotal ' + fmtBRL(moveisTotal) +
+                  '</span>' +
+                '</div>' +
+                (movFiltrados.length ? (
+                  '<div class="overflow-x-auto">' +
+                    '<table class="w-full text-left border-collapse text-xs">' +
+                      '<thead>' +
+                        '<tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">' +
+                          '<th class="py-2 pr-2 font-semibold w-8">Ok</th>' +
+                          '<th class="py-2 px-2 font-semibold">Peça / Linha</th>' +
+                          '<th class="py-2 px-2 font-semibold font-mono whitespace-nowrap">Medidas (L×P×A)</th>' +
+                          '<th class="py-2 px-2 font-semibold whitespace-nowrap">Preço Atual</th>' +
+                          '<th class="py-2 px-2 font-semibold whitespace-nowrap">Alvo Histórico</th>' +
+                          '<th class="py-2 px-2 font-semibold">Status</th>' +
+                          '<th class="py-2 pl-2 font-semibold">Links de Oferta</th>' +
+                        '</tr>' +
+                      '</thead>' +
+                      '<tbody class="divide-y divide-[var(--border)]">' +
+                        movFiltrados.map((m) => {
+                          const bought = !!offersState.bought[m.id];
+                          return '<tr class="' + (bought ? 'opacity-60 bg-[var(--content)]/50' : '') + '">' +
+                            '<td class="py-2.5 pr-2 align-top">' +
+                              '<input type="checkbox" data-bought-id="' + escHtml(m.id) + '" class="off-bought-cb accent-[var(--primary)] mt-0.5 cursor-pointer" ' + (bought ? 'checked' : '') + ' />' +
+                            '</td>' +
+                            '<td class="py-2.5 px-2 align-top min-w-[210px]">' +
+                              '<div class="font-semibold text-[var(--foreground)] ' + (bought ? 'line-through' : '') + '">' + escHtml(m.nome) + '</div>' +
+                              '<div class="text-xs text-[var(--primary)] font-medium">' + escHtml(m.linha) + '</div>' +
+                              '<div class="text-xs text-[var(--muted-foreground)] mt-0.5">' + escHtml(m.posicao) + '</div>' +
+                              '<div class="text-xs text-[var(--muted-foreground)] mt-0.5">' + escHtml(m.obs) + '</div>' +
+                            '</td>' +
+                            '<td class="py-2.5 px-2 align-top font-mono tabular-nums whitespace-nowrap text-[var(--foreground)]">' + escHtml(m.medidas) + '</td>' +
+                            '<td class="py-2.5 px-2 align-top font-mono tabular-nums whitespace-nowrap font-semibold text-[var(--foreground)]">' + escHtml(m.faixaAtual) + '</td>' +
+                            '<td class="py-2.5 px-2 align-top font-mono tabular-nums whitespace-nowrap text-[var(--success)] font-medium">' + escHtml(m.alvoTexto) + '</td>' +
+                            '<td class="py-2.5 px-2 align-top whitespace-nowrap">' + statusBadgeHtml(m.status) + '</td>' +
+                            '<td class="py-2.5 pl-2 align-top min-w-[210px]">' + renderLinkPills(m.links) + '</td>' +
+                          '</tr>';
+                        }).join('') +
+                      '</tbody>' +
+                    '</table>' +
+                  '</div>'
+                ) : '<div class="text-xs text-[var(--muted-foreground)] py-2">Nenhuma peça de móvel corresponde ao filtro atual.</div>') +
+              '</div>'
+            );
+          }
+        }
+
+        if (f !== 'moveis') {
+          ELETROS_CATEGORIAS.forEach((cat) => {
+            const bought = !!offersState.bought['cat_' + cat.catId];
+            if (f === 'pendentes' && bought) return;
+            if (f === 'comprados' && !bought) return;
+
+            const selId = offersState.selectedModels[cat.catId] || cat.defaultModel;
+            const modsFiltrados = cat.modelos.filter((mod) => {
+              if (f === 'no_alvo' && mod.status !== 'no_alvo') return false;
+              if (q) {
+                const hay = (cat.titulo + ' ' + mod.nome + ' ' + mod.specs + ' ' + mod.badge).toLowerCase();
+                if (!hay.includes(q)) return false;
+              }
+              return true;
+            });
+            if (!modsFiltrados.length) return;
+
+            const activeMod = cat.modelos.find((x) => x.id === selId) || cat.modelos[0];
+            parts.push(
+              '<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 ' + (bought ? 'opacity-75' : '') + '">' +
+                '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                  '<label class="flex items-start gap-2.5 cursor-pointer">' +
+                    '<input type="checkbox" data-bought-id="cat_' + escHtml(cat.catId) + '" class="off-bought-cb accent-[var(--primary)] mt-1 cursor-pointer" ' + (bought ? 'checked' : '') + ' />' +
+                    '<div>' +
+                      '<div class="text-sm font-semibold text-[var(--foreground)] ' + (bought ? 'line-through' : '') + '">' + escHtml(cat.titulo) + '</div>' +
+                      '<div class="text-xs text-[var(--muted-foreground)]">' + escHtml(cat.regra) + '</div>' +
+                    '</div>' +
+                  '</label>' +
+                  '<span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)]">' +
+                    (bought ? 'Comprado' : 'Orçado: ' + fmtBRL(activeMod.refPrice)) +
+                  '</span>' +
+                '</div>' +
+                '<div class="overflow-x-auto">' +
+                  '<table class="w-full text-left border-collapse text-xs">' +
+                    '<thead>' +
+                      '<tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">' +
+                        '<th class="py-2 pr-2 font-semibold whitespace-nowrap">Escolher</th>' +
+                        '<th class="py-2 px-2 font-semibold">Modelo / Especificação 220V</th>' +
+                        '<th class="py-2 px-2 font-semibold whitespace-nowrap">Preço Atual</th>' +
+                        '<th class="py-2 px-2 font-semibold whitespace-nowrap">Alvo Histórico</th>' +
+                        '<th class="py-2 px-2 font-semibold">Status</th>' +
+                        '<th class="py-2 pl-2 font-semibold">Links de Oferta (220V)</th>' +
+                      '</tr>' +
+                    '</thead>' +
+                    '<tbody class="divide-y divide-[var(--border)]">' +
+                      modsFiltrados.map((mod) => {
+                        const isSel = mod.id === selId;
+                        return '<tr class="' + (isSel ? 'bg-[var(--primary)]/5' : '') + '">' +
+                          '<td class="py-2.5 pr-2 align-top">' +
+                            '<input type="radio" name="sel_' + escHtml(cat.catId) + '" data-cat-id="' + escHtml(cat.catId) + '" data-model-id="' + escHtml(mod.id) + '" class="off-model-radio accent-[var(--primary)] mt-0.5 cursor-pointer" ' + (isSel ? 'checked' : '') + ' />' +
+                          '</td>' +
+                          '<td class="py-2.5 px-2 align-top min-w-[230px]">' +
+                            '<div class="flex flex-wrap items-center gap-1.5">' +
+                              '<span class="font-semibold text-[var(--foreground)]">' + escHtml(mod.nome) + '</span>' +
+                              '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">' + escHtml(mod.badge) + '</span>' +
+                            '</div>' +
+                            '<div class="text-xs text-[var(--muted-foreground)] mt-0.5">' + escHtml(mod.specs) + '</div>' +
+                          '</td>' +
+                          '<td class="py-2.5 px-2 align-top font-mono tabular-nums whitespace-nowrap font-semibold text-[var(--foreground)]">' + escHtml(mod.faixaAtual) + '</td>' +
+                          '<td class="py-2.5 px-2 align-top font-mono tabular-nums whitespace-nowrap text-[var(--success)] font-medium">' + escHtml(mod.alvoTexto) + '</td>' +
+                          '<td class="py-2.5 px-2 align-top whitespace-nowrap">' + statusBadgeHtml(mod.status) + '</td>' +
+                          '<td class="py-2.5 pl-2 align-top min-w-[240px]">' + renderLinkPills(buildApplianceLinks(mod.query, mod.magaluSlug)) + '</td>' +
+                        '</tr>';
+                      }).join('') +
+                    '</tbody>' +
+                  '</table>' +
+                '</div>' +
+              '</div>'
+            );
+          });
+        }
+
+        if (!parts.length) {
+          parts.push(
+            '<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">' +
+              'Nenhum item encontrado para o filtro ou busca informada.' +
+            '</div>'
+          );
+        }
+
+        parts.push(
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 text-xs text-[var(--muted-foreground)]">' +
+            '<div class="font-semibold text-[var(--foreground)]">Lembretes Técnicos antes de Fechar Pedido (Criciúma - SC)</div>' +
+            '<p>&bull; <strong>Tensão 220V obrigatória:</strong> conferir 220V no carrinho antes do pagamento (geladeiras Inverter Panasonic/Electrolux e cooktops/fornos não são bivolt).</p>' +
+            '<p>&bull; <strong>Frete &amp; Histórico:</strong> validar se o valor do frete para Criciúma - SC não anula o desconto e checar a curva de 40–90 dias no Zoom/Buscapé.</p>' +
+            '<p>&bull; <strong>Elétrica (quadro na parede esquerda):</strong> prever circuitos dedicados 220V para o cooktop de indução (32–40A, cabo 6 mm²) e forno elétrico (16–20A).</p>' +
+          '</div>'
+        );
+
+        const cont = $('ofertas-content');
+        cont.innerHTML = parts.join('');
+        cont.querySelectorAll('.off-bought-cb').forEach((cb) => {
+          cb.addEventListener('change', (e) => {
+            offersState.bought[e.target.dataset.boughtId] = e.target.checked;
+            saveOffersState();
+            renderOfertas();
+          });
+        });
+        cont.querySelectorAll('.off-model-radio').forEach((rb) => {
+          rb.addEventListener('change', (e) => {
+            offersState.selectedModels[e.target.dataset.catId] = e.target.dataset.modelId;
+            saveOffersState();
+            renderOfertas();
+          });
+        });
+      }
+
+      document.querySelectorAll('.off-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          offersState.filter = btn.dataset.offFilter;
+          saveOffersState();
+          renderOfertas();
+        });
+      });
+
+      $('off-search').value = offersState.search || '';
+      $('off-search').addEventListener('input', (e) => {
+        offersState.search = e.target.value;
+        saveOffersState();
+        renderOfertas();
+      });
+
+      $('btn-off-reset').addEventListener('click', () => {
+        offersState.bought = {};
+        offersState.filter = 'todos';
+        offersState.search = '';
+        offersState.selectedModels = {
+          geladeira: 'if44s',
+          cooktop: 'midea_even',
+          forno: 'oe8el',
+          depurador: 'suggar_80'
+        };
+        $('off-search').value = '';
+        saveOffersState();
+        renderOfertas();
+        showToast('Marcações de compras restauradas.');
+      });
+
+      $('btn-off-copy').addEventListener('click', async () => {
+        const lines = ['### Compras Pendentes — Cozinha Criciúma (220V)'];
+        MOVEIS_COMPRAS.forEach((m) => {
+          if (!offersState.bought[m.id]) {
+            lines.push('- [ ] ' + m.nome + ' (' + m.medidas + ') | Atual: ' + m.faixaAtual + ' | Alvo: ' + m.alvoTexto);
+          }
+        });
+        ELETROS_CATEGORIAS.forEach((cat) => {
+          if (!offersState.bought['cat_' + cat.catId]) {
+            const selId = offersState.selectedModels[cat.catId] || cat.defaultModel;
+            const mod = cat.modelos.find((x) => x.id === selId) || cat.modelos[0];
+            lines.push('- [ ] ' + cat.titulo + ': ' + mod.nome + ' | Atual: ' + mod.faixaAtual + ' | Alvo: ' + mod.alvoTexto);
+          }
+        });
+        try {
+          await navigator.clipboard.writeText(lines.join('\n'));
+          showToast('Lista de compras pendentes copiada!');
+        } catch {
+          showToast('Lista gerada.');
+        }
+      });
+
+      syncInputsFromState();
+      setActiveTab('combinado');
+    })();
+  </script>
+</body>
+</html>

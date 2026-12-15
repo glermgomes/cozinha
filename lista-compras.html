@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista de Compras e Preços — Cozinha Modulada (Criciúma - SC)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --content: #111827;
+        --card: #1e293b;
+        --border: #334155;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #334155;
+        --secondary-foreground: #f8fafc;
+        --accent: #334155;
+        --success: #22c55e;
+        --warning: #f59e0b;
+      }
+    }
+    * { box-sizing: border-box; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      section, table { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div class="max-w-[1280px] mx-auto px-3 py-4 sm:px-6 sm:py-6 space-y-5">
+
+    <!-- Top Navigation -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-base sm:text-xl font-semibold tracking-tight">
+            Lista de Compras e Monitoramento de Preços — Cozinha Modulada
+          </h1>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30">
+            Criciúma - SC &bull; Rede 220V
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Móveis Madesa Nice + Balcão Forno 80×60 cm (Ágata/Glamy) + Geladeira ≥ 400 L + Cooktop Indução + Forno Embutir + Depurador Slim
+        </p>
+      </div>
+      <div class="no-print flex flex-wrap items-center gap-2">
+        <a href="./"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+          &larr; Voltar ao Visualizador 2D/3D &amp; Ofertas
+        </a>
+        <button type="button" onclick="window.print()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)] transition">
+          Imprimir / Salvar PDF
+        </button>
+        <a href="lista-compras-precos.md"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)] hover:bg-[var(--accent)] transition">
+          Baixar / Ver Markdown
+        </a>
+      </div>
+    </header>
+
+    <!-- Contexto Técnico -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <h2 class="text-sm font-semibold">Contexto Técnico e Restrições de Medidas</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3 font-semibold">Parâmetro</th>
+              <th class="py-2 px-3 font-semibold">Medida / Especificação</th>
+              <th class="py-2 pl-3 font-semibold">Observação de Compra</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2 pr-3 font-medium">Localização / Rede Elétrica</td>
+              <td class="py-2 px-3 font-mono">Criciúma - SC / <strong>220V</strong></td>
+              <td class="py-2 pl-3 text-[var(--muted-foreground)]">Conferir frete para CEP local e tensão <strong>220V</strong> (descartar 127V/110V).</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-medium">Ambiente Total</td>
+              <td class="py-2 px-3 font-mono">335 × 152 × 260 cm</td>
+              <td class="py-2 pl-3 text-[var(--muted-foreground)]">Corredor estreito (152 cm): priorizar geladeira com menor profundidade e portas com boa abertura.</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-medium">Pedra Existente (Pia)</td>
+              <td class="py-2 px-3 font-mono">168 × 60 cm (Z = 84..88 cm)</td>
+              <td class="py-2 pl-3 text-[var(--muted-foreground)]">Cuba de 37 cm posicionada a 19 cm da borda direita (X = 112..149 cm).</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-medium">Vão Fogão / Forno</td>
+              <td class="py-2 px-3 font-mono">87 cm livres (X = 168..255 cm)</td>
+              <td class="py-2 pl-3 text-[var(--muted-foreground)]">Exige balcão 80 × 60 cm (profundidade 60 cm obrigatória para forno embutir + tampo para cooktop).</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-medium">Vão Geladeira</td>
+              <td class="py-2 px-3 font-mono">80 cm livres (Z aéreo = 211..244 cm)</td>
+              <td class="py-2 pl-3 text-[var(--muted-foreground)]">Geladeira ideal com largura 60–70 cm (folga lateral de ventilação) e altura ≤ 190 cm.</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-medium">Parede Esquerda / Quadro Elétrico</td>
+              <td class="py-2 px-3 font-mono">Y = 42..68 cm (26 cm L), Z = 206..244 cm (38 cm A)</td>
+              <td class="py-2 pl-3 text-[var(--muted-foreground)]">Armário lateral deve livrar a profundidade 0..31 cm dos aéreos de fundo e manter acesso ao quadro.</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-medium">Critério Estético</td>
+              <td class="py-2 px-3">Portas retas lisas, sem puxadores salientes</td>
+              <td class="py-2 pl-3 text-[var(--muted-foreground)]">Linha base <strong>Madesa Nice</strong> (compatível com <strong>Madesa Ágata/Glamy</strong> no balcão 60 cm).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Seção 1: Móveis -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold">1. Móveis Modulados — Lista Completa das 9 Peças</h2>
+        <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)]">Madesa Nice + Balcão 60 cm + Complementos</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3 font-semibold">Módulo / Peça</th>
+              <th class="py-2 px-3 font-semibold">Medidas e Especificação</th>
+              <th class="py-2 px-3 font-semibold whitespace-nowrap">Faixa Normal</th>
+              <th class="py-2 px-3 font-semibold whitespace-nowrap">Alvo Histórico</th>
+              <th class="py-2 pl-3 font-semibold">Links de Busca</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">1. Balcão Pia 120 cm (Madesa Nice)</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">120 × 52 × 84 cm, sem tampo/removível; 3 gavetas esq. + 2 portas dir. livrando a cuba</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 440 – R$ 650</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 450 – R$ 500</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.madesa.com/busca?q=balcao+pia+120+nice" target="_blank" rel="noopener noreferrer">Madesa ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=balcao+pia+120cm+madesa+nice" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">2. Balcão Auxiliar 40 cm (Madesa Nice)</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">40 × 52 × 84 cm, 1 porta, à esquerda sob a pedra (4 cm de pingadeira cada lado)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 180 – R$ 380</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 240 – R$ 280</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.madesa.com/busca?q=balcao+40+nice" target="_blank" rel="noopener noreferrer">Madesa ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=balcao+40cm+madesa+nice" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">3. Balcão Forno Embutir + Cooktop 80 cm c/ Tampo (Ágata/Glamy)</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">80 × 60 × 84 cm (profundidade 60 cm obrigatória p/ forno + tampo p/ cooktop; s/ tampo R$ 350–530)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 550 – R$ 850</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 580 – R$ 650</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.madesa.com/busca?q=balcao+forno+cooktop+80+agata" target="_blank" rel="noopener noreferrer">Madesa ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=balcao+forno+80cm+madesa+agata" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">4. Armário Aéreo Pia 120 cm (Madesa Nice)</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">120 × 31 × 66 cm, 2 portas lisas ou opção mista com vidro (Z = 178..244 cm)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 280 – R$ 480</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 330 – R$ 390</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.madesa.com/busca?q=aereo+120+nice" target="_blank" rel="noopener noreferrer">Madesa ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=armario+aereo+120cm+madesa+nice" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">5. Armário Aéreo Fogão 80 cm (Madesa Nice)</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">80 × 31 × 66 cm, 2 portas lisas acima do depurador slim (interior 100% útil)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 250 – R$ 370</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 240 – R$ 290</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.madesa.com/busca?q=aereo+80+nice" target="_blank" rel="noopener noreferrer">Madesa ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=armario+aereo+80cm+madesa+nice" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">6. Armário Aéreo Geladeira 80 cm (Madesa Nice / Ágata)</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">80 × 31 × 33 cm, 1 porta basculante com pistão a gás (Z = 211..244 cm)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 210 – R$ 350</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 210 – R$ 260</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.madesa.com/busca?q=aereo+geladeira+80" target="_blank" rel="noopener noreferrer">Madesa ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=armario+aereo+geladeira+80cm+madesa" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">7. Nicho Vertical / Adega 20 cm (Madesa)</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">20 × 31 × 66 cm, 4 nichos, compatível com linhas Nice / Ágata / Glamy</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 200 – R$ 270</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 180 – R$ 210</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.madesa.com/busca?q=adega+20cm" target="_blank" rel="noopener noreferrer">Madesa ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=adega+20cm+madesa+agata" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">8. Módulo Aberto para Temperos</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">~120 × 18 × 25 cm, meia-altura/profundidade sob o aéreo da pia (≥ 63 cm livres p/ torneira)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 100 – R$ 220</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 90 – R$ 150</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.madesa.com/busca?q=nicho+cozinha" target="_blank" rel="noopener noreferrer">Madesa ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=nicho+prateleira+temperos+120cm" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">9. Parede Esquerda (Nicho Micro-ondas + Armário Lateral)</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">Aéreo 60 cm (correr/aberto) ou módulo frontal 35 cm (Y = 33..68 cm) c/ acesso ao quadro elétrico</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 180 – R$ 600</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 190 – R$ 450</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.madesa.com/busca?q=aereo+60+nice" target="_blank" rel="noopener noreferrer">Madesa ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=armario+aereo+60cm+madesa" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Seção 2: Geladeira -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div>
+        <h2 class="text-sm font-semibold">2. Geladeira / Refrigerador ≥ 400 L (220V)</h2>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Vão com 80 cm de largura e aéreo em Z = 211 cm. No corredor de 152 cm, menor profundidade facilita circulação e abertura de porta.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3 font-semibold">Modelo (220V)</th>
+              <th class="py-2 px-3 font-semibold">Dimensões (L × A × P)</th>
+              <th class="py-2 px-3 font-semibold">Encaixe / Destaque</th>
+              <th class="py-2 px-3 font-semibold whitespace-nowrap">Faixa Normal</th>
+              <th class="py-2 px-3 font-semibold whitespace-nowrap">Alvo Histórico</th>
+              <th class="py-2 pl-3 font-semibold">Links (220V)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Electrolux IF44S (400 L Inverter AutoSense)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">60,4 × 185 × 71,2 cm</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]"><strong>Menor profundidade (71,2 cm)</strong>; ideal para o corredor de 152 cm</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 2.700 – R$ 3.500</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 2.750 – R$ 2.950</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.zoom.com.br/search?q=geladeira+electrolux+if44s+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.amazon.com.br/s?k=geladeira+electrolux+if44s+220v" target="_blank" rel="noopener noreferrer">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Brastemp BRM54 (400 L Duplex Freeze Control)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">62,1 × 185 × 75,5 cm</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">Mais estreita (62,1 cm), ótima folga lateral no vão de 80 cm</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 2.600 – R$ 3.500</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 2.450 – R$ 2.650</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.zoom.com.br/search?q=geladeira+brastemp+brm54+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.amazon.com.br/s?k=geladeira+brastemp+brm54+220v" target="_blank" rel="noopener noreferrer">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Electrolux TF70S (431/432 L Duplex AutoSense)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">70,0 × 179 × 73,2 cm</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">Maior freezer (~128 L) e ótima folga vertical (32+ cm sob aéreo)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 2.800 – R$ 4.300</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 2.650 – R$ 2.800</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.zoom.com.br/search?q=geladeira+electrolux+tf70s+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.amazon.com.br/s?k=geladeira+electrolux+tf70s+220v" target="_blank" rel="noopener noreferrer">Amazon ↗</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Panasonic NR-BB53 (425 L Inverse Inverter A+++)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">69,5 × 185,4 × 75,8 cm</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">Freezer embaixo, economia A+++ (conferir versão 220V, não é bivolt)</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 3.300 – R$ 4.900</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 3.100 – R$ 3.299</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap">
+                <a class="text-[var(--primary)] hover:underline mr-2" href="https://www.zoom.com.br/search?q=geladeira+panasonic+nr-bb53+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a>
+                <a class="text-[var(--primary)] hover:underline" href="https://www.amazon.com.br/s?k=geladeira+panasonic+nr-bb53+220v" target="_blank" rel="noopener noreferrer">Amazon ↗</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Seções 3, 4 e 5: Cocção e Depurador -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 class="text-sm font-semibold">3. Cooktop de Indução 4 Bocas (~60 cm, 220V)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-2 font-semibold">Modelo</th>
+                <th class="py-2 px-2 font-semibold whitespace-nowrap">Faixa Atual</th>
+                <th class="py-2 px-2 font-semibold whitespace-nowrap">Alvo Histórico</th>
+                <th class="py-2 pl-2 font-semibold">Links</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr>
+                <td class="py-2 pr-2 font-medium">Philco PCTQ1 (Entrada)</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap">R$ 1.430 – R$ 1.680</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 850 – R$ 950</td>
+                <td class="py-2 pl-2 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=cooktop+inducao+philco+pctq1+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-2 font-medium">Midea Even Pro (CYC40P2) <em>(Rec.)</em></td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap">R$ 1.450 – R$ 1.600</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 999 – R$ 1.150</td>
+                <td class="py-2 pl-2 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=cooktop+inducao+midea+even+pro+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-2 font-medium">Fischer 4 Bocas Touch</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap">R$ 1.750 – R$ 2.000</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 1.150 – R$ 1.250</td>
+                <td class="py-2 pl-2 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=cooktop+inducao+fischer+4+bocas+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-2 font-medium">Electrolux IE60P (Unicook)</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap">R$ 4.700 – R$ 5.150</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 1.600 – R$ 2.200</td>
+                <td class="py-2 pl-2 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=cooktop+inducao+electrolux+ie60p+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 class="text-sm font-semibold">4. Forno Elétrico de Embutir (60 cm, 220V)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-2 font-semibold">Modelo</th>
+                <th class="py-2 px-2 font-semibold whitespace-nowrap">Faixa Atual</th>
+                <th class="py-2 px-2 font-semibold whitespace-nowrap">Alvo Histórico</th>
+                <th class="py-2 pl-2 font-semibold">Links</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr>
+                <td class="py-2 pr-2 font-medium">Consul COB47BE / COB84 (47/84 L)</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap">R$ 1.150 – R$ 1.390</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 1.000 – R$ 1.300</td>
+                <td class="py-2 pl-2 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=forno+embutir+consul+cob47+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-2 font-medium">Fischer Fit Line (48 L)</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap">R$ 1.450 – R$ 1.750</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 1.100 – R$ 1.350</td>
+                <td class="py-2 pl-2 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=forno+embutir+fischer+fit+line+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-2 font-medium">Midea 78 L Digital</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap">R$ 1.600 – R$ 1.950</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 1.200 – R$ 1.500</td>
+                <td class="py-2 pl-2 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=forno+embutir+midea+78l+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-2 font-medium">Electrolux Efficient OE8EL (80 L) <em>(Rec.)</em></td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap">R$ 1.650 – R$ 1.770</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 1.500 – R$ 1.700</td>
+                <td class="py-2 pl-2 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=forno+embutir+electrolux+oe8el+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-2 font-medium">Electrolux Air Fryer OE8EA (80 L)</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap">R$ 2.300 – R$ 2.800</td>
+                <td class="py-2 px-2 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 1.800 – R$ 2.100</td>
+                <td class="py-2 pl-2 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=forno+embutir+electrolux+oe8ea+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Seção 5: Depurador -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div>
+        <h2 class="text-sm font-semibold">5. Depurador Slim (Recirculação sem Duto, 220V)</h2>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">O modelo de 80 cm alinha exatamente com a largura do balcão (80 cm) e do armário aéreo (80 cm).</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3 font-semibold">Modelo</th>
+              <th class="py-2 px-3 font-semibold">Especificação</th>
+              <th class="py-2 px-3 font-semibold whitespace-nowrap">Faixa Atual</th>
+              <th class="py-2 px-3 font-semibold whitespace-nowrap">Alvo Histórico</th>
+              <th class="py-2 pl-3 font-semibold">Links (220V)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Suggar Slim 80 cm (DPS181 / DPS182) <em>(Rec.)</em></td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">80 × 48 × 8,5 cm • 430 m³/h • Conferir 220V</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 430 – R$ 600</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 380 – R$ 450</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=depurador+suggar+slim+80cm+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Colormaq Cook 80 cm</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">80 cm • Recirculação simples de entrada</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 380 – R$ 480</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 330 – R$ 360</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=depurador+colormaq+80cm+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Electrolux DE80X (Inox)</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">80 cm • Acabamento inox</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 600 – R$ 800</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 500 – R$ 580</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=depurador+electrolux+de80x+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold">Suggar Slim 60 cm (DPS161 / DPS162)</td>
+              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">60 × 48 × 8,5 cm • Alternativa para aéreo 60 cm</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">R$ 350 – R$ 500</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap text-[var(--success)] font-semibold">≤ R$ 320 – R$ 360</td>
+              <td class="py-2.5 pl-3 whitespace-nowrap"><a class="text-[var(--primary)] hover:underline" href="https://www.zoom.com.br/search?q=depurador+suggar+slim+60cm+220v" target="_blank" rel="noopener noreferrer">Zoom ↗</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Seção 6 & 7: Resumo e Regras -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 class="text-sm font-semibold">6. Resumo Orçamentário Consolidado (Compra Gradual)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-2 font-semibold">Categoria</th>
+                <th class="py-2 px-2 font-semibold whitespace-nowrap">Econômico (Ofertas)</th>
+                <th class="py-2 px-2 font-semibold whitespace-nowrap">Recomendado (Ofertas)</th>
+                <th class="py-2 pl-2 font-semibold whitespace-nowrap">Preço Cheio Ref.</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr>
+                <td class="py-2 pr-2 font-medium">Móveis (9 peças)</td>
+                <td class="py-2 px-2 font-mono">R$ 2.510</td>
+                <td class="py-2 px-2 font-mono">R$ 2.910</td>
+                <td class="py-2 pl-2 font-mono">R$ 4.070</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-2 font-medium">Geladeira ≥ 400 L (220V)</td>
+                <td class="py-2 px-2 font-mono">R$ 2.550</td>
+                <td class="py-2 px-2 font-mono">R$ 2.850</td>
+                <td class="py-2 pl-2 font-mono">R$ 3.500</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-2 font-medium">Cooktop Indução (220V)</td>
+                <td class="py-2 px-2 font-mono">R$ 900</td>
+                <td class="py-2 px-2 font-mono">R$ 1.050</td>
+                <td class="py-2 pl-2 font-mono">R$ 1.600</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-2 font-medium">Forno Embutir 60 cm (220V)</td>
+                <td class="py-2 px-2 font-mono">R$ 1.150</td>
+                <td class="py-2 px-2 font-mono">R$ 1.600</td>
+                <td class="py-2 pl-2 font-mono">R$ 2.100</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-2 font-medium">Depurador Slim 80 cm (220V)</td>
+                <td class="py-2 px-2 font-mono">R$ 340</td>
+                <td class="py-2 px-2 font-mono">R$ 410</td>
+                <td class="py-2 pl-2 font-mono">R$ 650</td>
+              </tr>
+              <tr class="bg-[var(--content)] font-semibold">
+                <td class="py-2 pr-2">Total c/ Frete SC (R$ 250–600)</td>
+                <td class="py-2 px-2 font-mono">R$ 7.700 – R$ 8.050</td>
+                <td class="py-2 px-2 font-mono text-[var(--primary)]">R$ 9.070 – R$ 9.420</td>
+                <td class="py-2 pl-2 font-mono">R$ 12.170 – R$ 12.520+</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs text-[var(--muted-foreground)]">
+        <h2 class="text-sm font-semibold text-[var(--foreground)]">7. Critérios Técnicos e Validação de Desconto Real</h2>
+        <p><strong>1. Tensão obrigatória 220V:</strong> Criciúma - SC opera em 220V; descartar anúncios 127V/110V (especialmente geladeiras Inverter que não são bivolt).</p>
+        <p><strong>2. Filtro anti-"metade do dobro":</strong> comparar valor final (Pix/cupom) contra curva histórica de 40–90 dias no Zoom, Buscapé, Promobit e Pelando.</p>
+        <p><strong>3. Lojas confiáveis:</strong> Madesa Oficial, MadeiraMadeira, Amazon, Magalu, Mercado Livre (lojas oficiais), Casas Bahia, Fast Shop, Colombo, Koerich e lojas oficiais das fabricantes.</p>
+        <p><strong>4. Frete para Criciúma - SC:</strong> conferir frete de móveis e geladeira no carrinho para garantir que não anula o desconto.</p>
+        <p><strong>5. Infraestrutura elétrica:</strong> prever circuitos dedicados 220V no quadro da parede esquerda (cooktop 32–40A cabo 6 mm²; forno 16–20A cabo 2,5–4 mm²).</p>
+      </section>
+    </div>
+
+  </div>
+</body>
+</html>
