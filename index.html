@@ -247,7 +247,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-[var(--border)] bg-[var(--content)]">
             <div class="flex items-center gap-2">
               <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                Modelo Volumétrico 3D
+                Modelo 3D Realista (WebGL)
               </h2>
               <span class="text-xs text-[var(--muted-foreground)] hidden sm:inline">
                 Arraste: girar &bull; Scroll: zoom &bull; Shift+arraste: mover
@@ -260,6 +260,12 @@
               <button data-cam="side" class="cam-btn px-2 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] transition">Lateral</button>
               <button data-cam="inside" class="cam-btn px-2 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] transition">Canto Esq.</button>
               <span class="h-4 w-px bg-[var(--border)] mx-0.5"></span>
+              <button id="btn-doors" type="button" class="px-2 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition">
+                Portas: Fechadas
+              </button>
+              <button id="btn-light" type="button" class="px-2 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition">
+                Luz: Dia
+              </button>
               <button id="btn-proj" type="button" class="px-2 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition">
                 Perspectiva
               </button>
@@ -272,6 +278,7 @@
           </div>
           <div id="canvas-wrap" class="relative w-full h-[400px] sm:h-[460px] bg-[var(--background)]">
             <canvas id="canvas-3d" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+            <canvas id="canvas-3d-hud" class="pointer-events-none absolute inset-0 block w-full h-full"></canvas>
             <div class="pointer-events-none absolute bottom-2 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
               <div class="flex flex-wrap items-center gap-3 bg-[var(--card)]/90 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-[var(--border)]">
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)]"></span>Módulos Nice</span>
@@ -720,7 +727,9 @@
         panX: 0,
         panY: 0,
         perspective: true,
-        cutaway: true
+        cutaway: true,
+        doorsOpen: false,
+        lighting: 'day'
       };
 
       const $ = (id) => document.getElementById(id);
@@ -1940,22 +1949,327 @@
         drawRulerOverlay(svg, 'corte', T);
       }
 
+      const glEngine = { ready: false, failed: false, gl: null, prog: null, loc: null, textures: {} };
+
+      function hexToRgb01(color) {
+        if (!color) return [0.5, 0.5, 0.5];
+        const c = color.trim();
+        if (c.startsWith('#')) {
+          let h = c.slice(1);
+          if (h.length === 3) h = h.split('').map(ch => ch + ch).join('');
+          if (h.length >= 6) {
+            return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
+          }
+        }
+        const m = c.match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+        if (m) return [parseInt(m[1], 10) / 255, parseInt(m[2], 10) / 255, parseInt(m[3], 10) / 255];
+        return [0.55, 0.58, 0.64];
+      }
+
+      function createProceduralTextures(gl) {
+        function makeTex(size, drawFn) {
+          const c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          const g = c.getContext('2d');
+          drawFn(g, size);
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          return tex;
+        }
+
+        const plainTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, plainTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+        const tileWall = makeTex(256, (g, s) => {
+          g.fillStyle = '#f2f4f7';
+          g.fillRect(0, 0, s, s);
+          for (let y = 0; y < 4; y++) {
+            for (let x = 0; x < 4; x++) {
+              const v = 240 + ((x * 7 + y * 13) % 9);
+              g.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
+              g.fillRect(x * 64 + 2, y * 64 + 2, 61, 61);
+            }
+          }
+          g.strokeStyle = '#cbd5e1';
+          g.lineWidth = 3;
+          for (let i = 0; i <= 4; i++) {
+            g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, s); g.stroke();
+            g.beginPath(); g.moveTo(0, i * 64); g.lineTo(s, i * 64); g.stroke();
+          }
+        });
+
+        const tileFloor = makeTex(256, (g, s) => {
+          g.fillStyle = '#e6eaf0';
+          g.fillRect(0, 0, s, s);
+          g.save();
+          g.translate(s / 2, s / 2);
+          g.rotate(Math.PI / 4);
+          const step = 90.5;
+          for (let gy = -3; gy <= 3; gy++) {
+            for (let gx = -3; gx <= 3; gx++) {
+              const shade = 232 + ((Math.abs(gx * 5 + gy * 3)) % 10);
+              g.fillStyle = `rgb(${shade},${shade + 2},${shade + 4})`;
+              g.fillRect(gx * step + 2, gy * step + 2, step - 4, step - 4);
+            }
+          }
+          g.strokeStyle = '#94a3b8';
+          g.lineWidth = 3.5;
+          for (let i = -3; i <= 3; i++) {
+            g.beginPath(); g.moveTo(i * step, -400); g.lineTo(i * step, 400); g.stroke();
+            g.beginPath(); g.moveTo(-400, i * step); g.lineTo(400, i * step); g.stroke();
+          }
+          g.restore();
+        });
+
+        const granite = makeTex(256, (g, s) => {
+          g.fillStyle = '#181c22';
+          g.fillRect(0, 0, s, s);
+          let seed = 42;
+          const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+          for (let i = 0; i < 4200; i++) {
+            const x = rnd() * s, y = rnd() * s, sz = 0.8 + rnd() * 2.1;
+            const c = rnd();
+            g.fillStyle = c > 0.82 ? 'rgba(148,163,184,0.45)' : (c > 0.4 ? 'rgba(51,65,85,0.55)' : 'rgba(10,14,20,0.75)');
+            g.fillRect(x, y, sz, sz);
+          }
+        });
+
+        const wood = makeTex(256, (g, s) => {
+          g.fillStyle = '#b4875a';
+          g.fillRect(0, 0, s, s);
+          let seed = 99;
+          const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+          for (let y = 0; y < s; y += 2) {
+            const wave = Math.sin(y * 0.14) * 8 + (rnd() - 0.5) * 10;
+            g.fillStyle = wave > 0 ? 'rgba(110,68,34,0.16)' : 'rgba(236,198,154,0.14)';
+            g.fillRect(0, y, s, 2);
+          }
+          for (let i = 0; i < 55; i++) {
+            g.strokeStyle = 'rgba(92,56,28,0.18)';
+            g.lineWidth = 1 + rnd() * 1.5;
+            const yy = rnd() * s;
+            g.beginPath();
+            g.moveTo(0, yy);
+            g.bezierCurveTo(s * 0.3, yy + (rnd() - 0.5) * 8, s * 0.7, yy + (rnd() - 0.5) * 8, s, yy);
+            g.stroke();
+          }
+        });
+
+        const inox = makeTex(256, (g, s) => {
+          const grad = g.createLinearGradient(0, 0, s, s);
+          grad.addColorStop(0, '#cfd6df');
+          grad.addColorStop(0.5, '#e2e8f0');
+          grad.addColorStop(1, '#bcc5d1');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, s, s);
+          for (let y = 0; y < s; y++) {
+            g.fillStyle = y % 3 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(30,41,59,0.05)';
+            g.fillRect(0, y, s, 1);
+          }
+        });
+
+        const mdf = makeTex(256, (g, s) => {
+          g.fillStyle = '#f3f4f6';
+          g.fillRect(0, 0, s, s);
+          let seed = 17;
+          const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+          for (let i = 0; i < 2400; i++) {
+            const x = rnd() * s, y = rnd() * s;
+            g.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.045)';
+            g.fillRect(x, y, 2, 1.5);
+          }
+        });
+
+        return { plain: plainTex, tileWall, tileFloor, granite, wood, inox, mdf };
+      }
+
+      function initWebGL(canvas) {
+        if (glEngine.ready) return true;
+        if (glEngine.failed) return false;
+        const gl = canvas.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true }) ||
+                   canvas.getContext('experimental-webgl', { antialias: true, alpha: true });
+        if (!gl) { glEngine.failed = true; return false; }
+
+        const vsSrc = `
+          attribute vec3 aPos;
+          attribute vec3 aNorm;
+          attribute vec2 aUv;
+          attribute float aAo;
+          uniform vec3 uCenter;
+          uniform float uRoomW;
+          uniform vec3 uRight;
+          uniform vec3 uUp;
+          uniform vec3 uFwd;
+          uniform float uBaseScale;
+          uniform float uPerspective;
+          uniform vec2 uViewport;
+          uniform vec2 uPan;
+          varying vec3 vWorldPos;
+          varying vec3 vNorm;
+          varying vec2 vUv;
+          varying float vAo;
+          void main() {
+            vec3 wPos = vec3(aPos.x - uCenter.x, (uRoomW - aPos.y) - uCenter.y, aPos.z - uCenter.z);
+            vWorldPos = wPos;
+            vNorm = aNorm;
+            vUv = aUv;
+            vAo = aAo;
+            float sx = dot(wPos, uRight);
+            float sy = dot(wPos, uUp);
+            float sz = dot(wPos, uFwd);
+            float halfW = max(1.0, uViewport.x * 0.5);
+            float halfH = max(1.0, uViewport.y * 0.5);
+            if (uPerspective > 0.5) {
+              float clipW = max(60.0, 850.0 + sz);
+              float ax = uBaseScale * 850.0 / halfW;
+              float ay = uBaseScale * 850.0 / halfH;
+              float ox = uPan.x / halfW;
+              float oy = -uPan.y / halfH;
+              float nearP = 60.0;
+              float farP = 3200.0;
+              float A = (farP + nearP) / (farP - nearP);
+              float B = -(2.0 * farP * nearP) / (farP - nearP);
+              gl_Position = vec4(ax * sx + ox * clipW, ay * sy + oy * clipW, A * clipW + B, clipW);
+            } else {
+              float ox = uPan.x / halfW;
+              float oy = -uPan.y / halfH;
+              gl_Position = vec4((uBaseScale / halfW) * sx + ox, (uBaseScale / halfH) * sy + oy, clamp(sz / 1600.0, -0.99, 0.99), 1.0);
+            }
+          }
+        `;
+
+        const fsSrc = `
+          precision mediump float;
+          varying vec3 vWorldPos;
+          varying vec3 vNorm;
+          varying vec2 vUv;
+          varying float vAo;
+          uniform sampler2D uTex;
+          uniform vec4 uColor;
+          uniform float uTexMix;
+          uniform float uSpec;
+          uniform float uShininess;
+          uniform vec3 uLightDir;
+          uniform vec3 uLightColor;
+          uniform vec3 uFillDir;
+          uniform vec3 uFillColor;
+          uniform vec3 uAmbientTop;
+          uniform vec3 uAmbientBot;
+          uniform vec3 uPointPos;
+          uniform vec3 uPointColor;
+          uniform float uPointIntensity;
+          uniform vec3 uCamPos;
+          uniform vec3 uEmissive;
+          void main() {
+            vec3 N = normalize(vNorm);
+            vec3 V = normalize(uCamPos - vWorldPos);
+            if (dot(N, V) < 0.0) N = -N;
+            vec3 texCol = texture2D(uTex, vUv).rgb;
+            vec3 baseCol = mix(uColor.rgb, uColor.rgb * texCol, uTexMix);
+            float hemi = 0.5 + 0.5 * N.z;
+            vec3 amb = mix(uAmbientBot, uAmbientTop, hemi);
+            float d1 = max(dot(N, normalize(uLightDir)), 0.0);
+            float d2 = max(dot(N, normalize(uFillDir)), 0.0);
+            vec3 pVec = uPointPos - vWorldPos;
+            float pDist = length(pVec);
+            vec3 P = pVec / max(1.0, pDist);
+            float att = 1.0 / (1.0 + 0.00018 * pDist * pDist);
+            float dp = max(dot(N, P), 0.0) * att * uPointIntensity;
+            vec3 H1 = normalize(normalize(uLightDir) + V);
+            float sp1 = pow(max(dot(N, H1), 0.0), uShininess) * uSpec;
+            vec3 Hp = normalize(P + V);
+            float spp = pow(max(dot(N, Hp), 0.0), uShininess) * uSpec * 0.45 * att * uPointIntensity;
+            vec3 lit = baseCol * (amb + uLightColor * d1 + uFillColor * d2 + uPointColor * dp) * vAo
+                     + (uLightColor * sp1 + uPointColor * spp) + uEmissive;
+            gl_FragColor = vec4(clamp(lit, 0.0, 1.0), uColor.a);
+          }
+        `;
+
+        function compile(type, src) {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+          return sh;
+        }
+        try {
+          const prog = gl.createProgram();
+          gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+          gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+          const loc = {
+            aPos: gl.getAttribLocation(prog, 'aPos'),
+            aNorm: gl.getAttribLocation(prog, 'aNorm'),
+            aUv: gl.getAttribLocation(prog, 'aUv'),
+            aAo: gl.getAttribLocation(prog, 'aAo'),
+            uCenter: gl.getUniformLocation(prog, 'uCenter'),
+            uRoomW: gl.getUniformLocation(prog, 'uRoomW'),
+            uRight: gl.getUniformLocation(prog, 'uRight'),
+            uUp: gl.getUniformLocation(prog, 'uUp'),
+            uFwd: gl.getUniformLocation(prog, 'uFwd'),
+            uBaseScale: gl.getUniformLocation(prog, 'uBaseScale'),
+            uPerspective: gl.getUniformLocation(prog, 'uPerspective'),
+            uViewport: gl.getUniformLocation(prog, 'uViewport'),
+            uPan: gl.getUniformLocation(prog, 'uPan'),
+            uTex: gl.getUniformLocation(prog, 'uTex'),
+            uColor: gl.getUniformLocation(prog, 'uColor'),
+            uTexMix: gl.getUniformLocation(prog, 'uTexMix'),
+            uSpec: gl.getUniformLocation(prog, 'uSpec'),
+            uShininess: gl.getUniformLocation(prog, 'uShininess'),
+            uLightDir: gl.getUniformLocation(prog, 'uLightDir'),
+            uLightColor: gl.getUniformLocation(prog, 'uLightColor'),
+            uFillDir: gl.getUniformLocation(prog, 'uFillDir'),
+            uFillColor: gl.getUniformLocation(prog, 'uFillColor'),
+            uAmbientTop: gl.getUniformLocation(prog, 'uAmbientTop'),
+            uAmbientBot: gl.getUniformLocation(prog, 'uAmbientBot'),
+            uPointPos: gl.getUniformLocation(prog, 'uPointPos'),
+            uPointColor: gl.getUniformLocation(prog, 'uPointColor'),
+            uPointIntensity: gl.getUniformLocation(prog, 'uPointIntensity'),
+            uCamPos: gl.getUniformLocation(prog, 'uCamPos'),
+            uEmissive: gl.getUniformLocation(prog, 'uEmissive')
+          };
+          glEngine.gl = gl;
+          glEngine.prog = prog;
+          glEngine.loc = loc;
+          glEngine.textures = createProceduralTextures(gl);
+          glEngine.vbo = gl.createBuffer();
+          glEngine.ready = true;
+          return true;
+        } catch {
+          glEngine.failed = true;
+          return false;
+        }
+      }
+
       function render3D(lay, T, PAL) {
         const canvas = $('canvas-3d');
+        const hudCanvas = $('canvas-3d-hud');
         const wrap = $('canvas-wrap');
-        if (!canvas || !wrap || wrap.offsetParent === null) return;
+        if (!canvas || !hudCanvas || !wrap || wrap.offsetParent === null) return;
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = wrap.clientWidth, h = wrap.clientHeight;
         if (w <= 0 || h <= 0) return;
+
         if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
           canvas.width = Math.round(w * dpr);
           canvas.height = Math.round(h * dpr);
         }
-
-        const ctx = canvas.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
+        if (hudCanvas.width !== Math.round(w * dpr) || hudCanvas.height !== Math.round(h * dpr)) {
+          hudCanvas.width = Math.round(w * dpr);
+          hudCanvas.height = Math.round(h * dpr);
+        }
 
         const cx = lay.L / 2, cy = lay.W / 2, cz = lay.H * 0.45;
         const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
@@ -1969,257 +2283,630 @@
         const up = { x: -sinY * sinP, y: cosY * sinP, z: cosP };
 
         function project(x, y, z) {
-          const wx = x - cx;
-          const wy = (lay.W - y) - cy;
-          const wz = z - cz;
+          const wx = x - cx, wy = (lay.W - y) - cy, wz = z - cz;
           const sx = wx * right.x + wy * right.y;
           const sy = wx * up.x + wy * up.y + wz * up.z;
           const depth = wx * fwd.x + wy * fwd.y + wz * fwd.z;
           let factor = baseScale;
-          if (cam.perspective) {
-            factor = baseScale * (fovDist / Math.max(120, fovDist + depth));
-          }
+          if (cam.perspective) factor = baseScale * (fovDist / Math.max(120, fovDist + depth));
           return { x: w / 2 + cam.panX + sx * factor, y: h / 2 + cam.panY - sy * factor, depth };
         }
 
-        const faces = [], lines = [], labels = [];
+        const hudCtx = hudCanvas.getContext('2d');
+        hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        hudCtx.clearRect(0, 0, w, h);
 
+        if (!initWebGL(canvas)) {
+          render3DFallback2D(hudCtx, lay, T, PAL, w, h, camDir, project);
+          $('cam-readout').textContent = `${cam.perspective ? 'Perspectiva' : 'Axonométrica'} • 2D Fallback • ${Math.round(cam.zoom * 100)}%`;
+          return;
+        }
+
+        const gl = glEngine.gl, prog = glEngine.prog, loc = glEngine.loc;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(gl.LEQUAL);
+        gl.disable(gl.CULL_FACE);
+
+        const batches = {};
+        function getBatch(key, opts) {
+          if (!batches[key]) {
+            batches[key] = {
+              verts: [],
+              tex: opts.tex || 'plain',
+              color: opts.color || [1, 1, 1, 1],
+              texMix: opts.texMix !== undefined ? opts.texMix : 1.0,
+              spec: opts.spec !== undefined ? opts.spec : 0.15,
+              shininess: opts.shininess || 24.0,
+              emissive: opts.emissive || [0, 0, 0],
+              transparent: (opts.color && opts.color[3] < 0.99)
+            };
+          }
+          return batches[key];
+        }
+
+        function pushTri(batch, p0, p1, p2, n, uv0, uv1, uv2, ao0, ao1, ao2) {
+          batch.verts.push(
+            p0[0], p0[1], p0[2], n[0], n[1], n[2], uv0[0], uv0[1], ao0,
+            p1[0], p1[1], p1[2], n[0], n[1], n[2], uv1[0], uv1[1], ao1,
+            p2[0], p2[1], p2[2], n[0], n[1], n[2], uv2[0], uv2[1], ao2
+          );
+        }
+
+        function pushQuadGeom(batch, a, b, c, d, roomNorm, uvScale, aoBot, aoTop) {
+          const wn = [roomNorm[0], -roomNorm[1], roomNorm[2]];
+          const us = uvScale || 64;
+          let u0 = 0, v0 = 0, u1 = 1, v1 = 1;
+          if (Math.abs(roomNorm[2]) > 0.5) {
+            u0 = a[0] / us; v0 = a[1] / us; u1 = c[0] / us; v1 = c[1] / us;
+          } else if (Math.abs(roomNorm[1]) > 0.5) {
+            u0 = a[0] / us; v0 = a[2] / us; u1 = c[0] / us; v1 = c[2] / us;
+          } else {
+            u0 = a[1] / us; v0 = a[2] / us; u1 = c[1] / us; v1 = c[2] / us;
+          }
+          const ab = aoBot !== undefined ? aoBot : 0.96;
+          const at = aoTop !== undefined ? aoTop : 1.0;
+          pushTri(batch, a, b, c, wn, [u0, v0], [u1, v0], [u1, v1], ab, ab, at);
+          pushTri(batch, a, c, d, wn, [u0, v0], [u1, v1], [u0, v1], ab, at, at);
+        }
+
+        function addBox(x0, y0, z0, x1, y1, z1, matKey, matOpts, uvScale = 64) {
+          const batch = getBatch(matKey, matOpts);
+          const aoFloor = z0 < 4 ? 0.78 : 0.94;
+          pushQuadGeom(batch, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], uvScale, 1.0, 1.0);
+          pushQuadGeom(batch, [x0, y1, z0], [x1, y1, z0], [x1, y0, z0], [x0, y0, z0], [0, 0, -1], uvScale, 0.85, 0.85);
+          pushQuadGeom(batch, [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], [0, 1, 0], uvScale, aoFloor, 1.0);
+          pushQuadGeom(batch, [x1, y0, z0], [x0, y0, z0], [x0, y0, z1], [x1, y0, z1], [0, -1, 0], uvScale, aoFloor, 0.98);
+          pushQuadGeom(batch, [x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [-1, 0, 0], uvScale, aoFloor, 0.98);
+          pushQuadGeom(batch, [x1, y1, z0], [x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [1, 0, 0], uvScale, aoFloor, 0.98);
+        }
+
+        function addRotBox(lx0, ly0, lz0, lx1, ly1, lz1, pivot, axis, angleRad, matKey, matOpts, uvScale = 64) {
+          const batch = getBatch(matKey, matOpts);
+          const ca = Math.cos(angleRad), sa = Math.sin(angleRad);
+          function rotPt(p) {
+            let rx = p[0] - pivot[0], ry = p[1] - pivot[1], rz = p[2] - pivot[2];
+            if (axis === 'z') {
+              return [pivot[0] + rx * ca - ry * sa, pivot[1] + rx * sa + ry * ca, p[2]];
+            }
+            if (axis === 'x') {
+              return [p[0], pivot[1] + ry * ca - rz * sa, pivot[2] + ry * sa + rz * ca];
+            }
+            return [pivot[0] + rx * ca + rz * sa, p[1], pivot[2] - rx * sa + rz * ca];
+          }
+          function rotNorm(rn) {
+            let rx = rn[0], ry = rn[1], rz = rn[2];
+            if (axis === 'z') {
+              rx = rn[0] * ca - rn[1] * sa;
+              ry = rn[0] * sa + rn[1] * ca;
+            } else if (axis === 'x') {
+              ry = rn[1] * ca - rn[2] * sa;
+              rz = rn[1] * sa + rn[2] * ca;
+            }
+            return [rx, -ry, rz];
+          }
+          const faces = [
+            { pts: [[lx0, ly0, lz1], [lx1, ly0, lz1], [lx1, ly1, lz1], [lx0, ly1, lz1]], n: [0, 0, 1] },
+            { pts: [[lx0, ly1, lz0], [lx1, ly1, lz0], [lx1, ly0, lz0], [lx0, ly0, lz0]], n: [0, 0, -1] },
+            { pts: [[lx0, ly1, lz0], [lx1, ly1, lz0], [lx1, ly1, lz1], [lx0, ly1, lz1]], n: [0, 1, 0] },
+            { pts: [[lx1, ly0, lz0], [lx0, ly0, lz0], [lx0, ly0, lz1], [lx1, ly0, lz1]], n: [0, -1, 0] },
+            { pts: [[lx0, ly0, lz0], [lx0, ly1, lz0], [lx0, ly1, lz1], [lx0, ly0, lz1]], n: [-1, 0, 0] },
+            { pts: [[lx1, ly1, lz0], [lx1, ly0, lz0], [lx1, ly0, lz1], [lx1, ly1, lz1]], n: [1, 0, 0] }
+          ];
+          faces.forEach((f) => {
+            const p = f.pts.map(rotPt), wn = rotNorm(f.n);
+            const u = Math.max(1, lx1 - lx0) / uvScale, v = Math.max(1, lz1 - lz0) / uvScale;
+            pushTri(batch, p[0], p[1], p[2], wn, [0, 0], [u, 0], [u, v], 0.94, 0.94, 1.0);
+            pushTri(batch, p[0], p[2], p[3], wn, [0, 0], [u, v], [0, v], 0.94, 1.0, 1.0);
+          });
+        }
+
+        function addCylinder(cx0, cy0, z0, z1, r, segs, matKey, matOpts) {
+          const batch = getBatch(matKey, matOpts);
+          for (let i = 0; i < segs; i++) {
+            const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+            const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+            const p00 = [cx0 + c0 * r, cy0 + s0 * r, z0], p10 = [cx0 + c1 * r, cy0 + s1 * r, z0];
+            const p11 = [cx0 + c1 * r, cy0 + s1 * r, z1], p01 = [cx0 + c0 * r, cy0 + s0 * r, z1];
+            const wn = [(c0 + c1) * 0.5, -(s0 + s1) * 0.5, 0];
+            pushTri(batch, p00, p10, p11, wn, [i / segs, 0], [(i + 1) / segs, 0], [(i + 1) / segs, 1], 0.9, 0.9, 1.0);
+            pushTri(batch, p00, p11, p01, wn, [i / segs, 0], [(i + 1) / segs, 1], [i / segs, 1], 0.9, 1.0, 1.0);
+            pushTri(batch, [cx0, cy0, z1], p01, p11, [0, 0, 1], [0.5, 0.5], [0.5 + c0 * 0.5, 0.5 + s0 * 0.5], [0.5 + c1 * 0.5, 0.5 + s1 * 0.5], 1.0, 1.0, 1.0);
+            pushTri(batch, [cx0, cy0, z0], p10, p00, [0, 0, -1], [0.5, 0.5], [0.5 + c1 * 0.5, 0.5 + s1 * 0.5], [0.5 + c0 * 0.5, 0.5 + s0 * 0.5], 0.85, 0.85, 0.85);
+          }
+        }
+
+        function addSemiCircleTable(cx0, cyBack, radius, z0, z1, segs, matKey, matOpts) {
+          const batch = getBatch(matKey, matOpts);
+          for (let i = 0; i < segs; i++) {
+            const a0 = Math.PI + (i / segs) * Math.PI, a1 = Math.PI + ((i + 1) / segs) * Math.PI;
+            const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+            const p00 = [cx0 + c0 * radius, cyBack + s0 * 38, z0], p10 = [cx0 + c1 * radius, cyBack + s1 * 38, z0];
+            const p11 = [cx0 + c1 * radius, cyBack + s1 * 38, z1], p01 = [cx0 + c0 * radius, cyBack + s0 * 38, z1];
+            const wn = [(c0 + c1) * 0.5, -(s0 + s1) * 0.5, 0];
+            pushTri(batch, p00, p10, p11, wn, [0, 0], [1, 0], [1, 0.2], 0.9, 0.9, 1.0);
+            pushTri(batch, p00, p11, p01, wn, [0, 0], [1, 0.2], [0, 0.2], 0.9, 1.0, 1.0);
+            pushTri(batch, [cx0, cyBack, z1], p11, p01, [0, 0, 1], [0.5, 1], [0.5 + c1 * 0.5, 0.5], [0.5 + c0 * 0.5, 0.5], 1.0, 1.0, 1.0);
+            pushTri(batch, [cx0, cyBack, z0], p00, p10, [0, 0, -1], [0.5, 1], [0.5 + c0 * 0.5, 0.5], [0.5 + c1 * 0.5, 0.5], 0.8, 0.8, 0.8);
+          }
+        }
+
+        const doorFrontRgb = hexToRgb01(PAL.doorFront);
+        const doorSideRgb = hexToRgb01(PAL.doorSide);
+        const bodyRgb = hexToRgb01(PAL.body);
+        const woodRgb = hexToRgb01(PAL.openWood);
+        const primaryRgb = hexToRgb01(T.primary);
+
+        const M = {
+          floor: { tex: 'tileFloor', color: [0.95, 0.96, 0.98, 1], texMix: 0.92, spec: 0.16, shininess: 22 },
+          wall: { tex: 'tileWall', color: [0.96, 0.97, 0.99, 1], texMix: 0.9, spec: 0.1, shininess: 18 },
+          wallFade: { tex: 'plain', color: [0.65, 0.72, 0.82, 0.08], texMix: 0.0, spec: 0.0, shininess: 4 },
+          granite: { tex: 'granite', color: [0.95, 0.96, 0.99, 1], texMix: 0.95, spec: 0.52, shininess: 56 },
+          inox: { tex: 'inox', color: [0.94, 0.96, 0.99, 1], texMix: 0.85, spec: 0.58, shininess: 64 },
+          sinkInox: { tex: 'inox', color: [0.76, 0.80, 0.86, 1], texMix: 0.85, spec: 0.65, shininess: 72 },
+          mdfFront: { tex: 'mdf', color: [doorFrontRgb[0], doorFrontRgb[1], doorFrontRgb[2], 1], texMix: 0.5, spec: 0.14, shininess: 22 },
+          mdfSide: { tex: 'mdf', color: [doorSideRgb[0], doorSideRgb[1], doorSideRgb[2], 1], texMix: 0.5, spec: 0.12, shininess: 20 },
+          mdfBody: { tex: 'mdf', color: [bodyRgb[0], bodyRgb[1], bodyRgb[2], 1], texMix: 0.5, spec: 0.1, shininess: 16 },
+          wood: { tex: 'wood', color: [Math.min(1, woodRgb[0] * 1.15), Math.min(1, woodRgb[1] * 1.12), Math.min(1, woodRgb[2] * 1.08), 1], texMix: 0.85, spec: 0.16, shininess: 24 },
+          cava: { tex: 'inox', color: [0.36, 0.40, 0.46, 1], texMix: 0.5, spec: 0.5, shininess: 48 },
+          darkMetal: { tex: 'plain', color: [0.11, 0.13, 0.17, 1], texMix: 0.0, spec: 0.35, shininess: 40 },
+          blackGlass: { tex: 'plain', color: [0.06, 0.08, 0.11, 1], texMix: 0.0, spec: 0.78, shininess: 96 },
+          smokedGlass: { tex: 'plain', color: [0.12, 0.18, 0.24, 0.36], texMix: 0.0, spec: 0.72, shininess: 86 },
+          whiteCeramic: { tex: 'plain', color: [0.95, 0.96, 0.98, 1], texMix: 0.0, spec: 0.4, shininess: 48 },
+          spiceRed: { tex: 'plain', color: [0.76, 0.28, 0.20, 1], texMix: 0.0, spec: 0.25, shininess: 28 },
+          spiceAmber: { tex: 'plain', color: [0.78, 0.56, 0.18, 1], texMix: 0.0, spec: 0.3, shininess: 32 },
+          spiceGreen: { tex: 'plain', color: [0.22, 0.52, 0.35, 1], texMix: 0.0, spec: 0.25, shininess: 28 },
+          ledGlow: { tex: 'plain', color: [1.0, 0.96, 0.88, 1], texMix: 0.0, spec: 0.1, shininess: 8, emissive: cam.lighting === 'warm' ? [0.65, 0.52, 0.32] : [0.32, 0.35, 0.38] },
+          ledCyan: { tex: 'plain', color: [0.25, 0.78, 0.95, 1], texMix: 0.0, spec: 0.2, shininess: 16, emissive: [0.15, 0.45, 0.65] },
+          selectedTrim: { tex: 'plain', color: [primaryRgb[0], primaryRgb[1], primaryRgb[2], 1], texMix: 0.0, spec: 0.2, shininess: 24, emissive: [primaryRgb[0] * 0.22, primaryRgb[1] * 0.22, primaryRgb[2] * 0.22] },
+          fridgeBody: { tex: 'inox', color: [0.84, 0.87, 0.91, 1], texMix: 0.8, spec: 0.46, shininess: 52 },
+          quadroBox: { tex: 'plain', color: [0.82, 0.85, 0.89, 1], texMix: 0.0, spec: 0.2, shininess: 20 }
+        };
+
+        // 1. Floor + Baseboards + Ceiling light
+        addBox(0, 0, -3, lay.L, lay.W, 0, 'floor', M.floor, 90);
+        addBox(0, 0, 0, lay.L, 1.2, 8, 'wall', M.wall, 60);
+        addBox(0, 0, 0, 1.2, lay.W, 8, 'wall', M.wall, 60);
+        addBox(lay.L - 1.2, 0, 0, lay.L, lay.W, 8, 'wall', M.wall, 60);
+        addBox(lay.L / 2 - 22, lay.W / 2 - 22, lay.H - 2, lay.L / 2 + 22, lay.W / 2 + 22, lay.H, 'ledGlow', M.ledGlow, 40);
+
+        // 2. Walls (with cutaway support)
+        const walls = [
+          { n: [0, -1, 0], box: [0, -6, 0, lay.L, 0, lay.H] },
+          { n: [0, 1, 0],  box: [0, lay.W, 0, lay.L, lay.W + 6, lay.H] },
+          { n: [1, 0, 0],  box: [-6, 0, 0, 0, lay.W, lay.H] },
+          { n: [-1, 0, 0], box: [lay.L, 0, 0, lay.L + 6, lay.W, lay.H] }
+        ];
+        walls.forEach((wd) => {
+          const dot = wd.n[0] * camDir.x + wd.n[1] * camDir.y + wd.n[2] * camDir.z;
+          const b = wd.box;
+          if (cam.cutaway && dot < -0.08) {
+            addBox(b[0], b[1], b[2], b[3], b[4], b[5], 'wallFade', M.wallFade, 60);
+          } else {
+            addBox(b[0], b[1], b[2], b[3], b[4], b[5], 'wall', M.wall, 60);
+          }
+        });
+
+        // Doors & Openings (from photos)
+        if (state.portaAtiva) {
+          addBox(0, state.portaPos, 0, 2.2, state.portaPos + 3, state.portaA, 'darkMetal', M.darkMetal, 30);
+          addBox(0, state.portaPos + state.portaL - 3, 0, 2.2, state.portaPos + state.portaL, state.portaA, 'darkMetal', M.darkMetal, 30);
+          addBox(0, state.portaPos, state.portaA - 3, 2.2, state.portaPos + state.portaL, state.portaA, 'darkMetal', M.darkMetal, 30);
+        }
+        if (state.passagemLav) {
+          addBox(lay.L - 2.2, 74, 0, lay.L, 77, 210, 'mdfSide', M.mdfSide, 30);
+          addBox(lay.L - 2.2, 145, 0, lay.L, 148, 210, 'mdfSide', M.mdfSide, 30);
+          addBox(lay.L - 2.2, 74, 207, lay.L, 148, 210, 'mdfSide', M.mdfSide, 30);
+        }
+        if (state.showInfra && state.quadroEletrico) {
+          addBox(0, lay.quadro.y0, lay.quadro.z0, 1.4, lay.quadro.y1, lay.quadro.z1, 'quadroBox', M.quadroBox, 30);
+          addBox(1.4, lay.quadro.y0 + 2, lay.quadro.z0 + 2, 2.1, lay.quadro.y1 - 2, lay.quadro.z1 - 2, 'whiteCeramic', M.whiteCeramic, 30);
+          addBox(2.1, lay.quadro.y1 - 5, lay.quadro.z0 + 16, 2.7, lay.quadro.y1 - 3, lay.quadro.z0 + 22, 'darkMetal', M.darkMetal, 20);
+        }
+
+        // 3. Opposite Half-Moon Table + 2 Chrome Bar Stools
+        if (state.mesaOposta) {
+          addSemiCircleTable(240, lay.W, 55, 72, 76, 18, 'granite', M.granite);
+          addCylinder(240, lay.W - 22, 0, 72, 2.8, 12, 'inox', M.inox);
+          addCylinder(240, lay.W - 22, 0, 2, 14, 14, 'inox', M.inox);
+          [208, 272].forEach((sx) => {
+            addCylinder(sx, lay.W - 44, 0, 58, 1.6, 10, 'inox', M.inox);
+            addCylinder(sx, lay.W - 44, 0, 1.5, 13, 14, 'inox', M.inox);
+            addCylinder(sx, lay.W - 44, 58, 63, 15.5, 16, 'darkMetal', M.darkMetal);
+          });
+        }
+
+        // 4. Existing Granite Countertop + Recessed Stainless Sink + Gooseneck Faucet w/ Filter
+        const sZ0 = lay.altPedra - lay.espPedra, sZ1 = lay.altPedra;
+        const cx0 = lay.cubaCenterX - lay.cubaL / 2, cx1 = lay.cubaCenterX + lay.cubaL / 2;
+        const cy0 = (lay.prof - lay.cubaP) / 2, cy1 = (lay.prof + lay.cubaP) / 2;
+        addBox(lay.pia.x0, 0, sZ0, cx0, lay.prof, sZ1, 'granite', M.granite, 55);
+        addBox(cx1, 0, sZ0, lay.pia.x1, lay.prof, sZ1, 'granite', M.granite, 55);
+        addBox(cx0, 0, sZ0, cx1, cy0, sZ1, 'granite', M.granite, 55);
+        addBox(cx0, cy1, sZ0, cx1, lay.prof, sZ1, 'granite', M.granite, 55);
+        if (lay.frontao > 0) {
+          addBox(lay.pia.x0, 0, sZ1, lay.pia.x1, 2.2, sZ1 + lay.frontao, 'granite', M.granite, 55);
+        }
+        // Stainless sink basin cavity
+        addBox(cx0, cy0, sZ1 - 17, cx1, cy1, sZ1 - 15.8, 'sinkInox', M.sinkInox, 40);
+        addBox(cx0, cy0, sZ1 - 16, cx0 + 1.2, cy1, sZ1 + 0.3, 'sinkInox', M.sinkInox, 40);
+        addBox(cx1 - 1.2, cy0, sZ1 - 16, cx1, cy1, sZ1 + 0.3, 'sinkInox', M.sinkInox, 40);
+        addBox(cx0, cy0, sZ1 - 16, cx1, cy0 + 1.2, sZ1 + 0.3, 'sinkInox', M.sinkInox, 40);
+        addBox(cx0, cy1 - 1.2, sZ1 - 16, cx1, cy1, sZ1 + 0.3, 'sinkInox', M.sinkInox, 40);
+        addCylinder(lay.cubaCenterX, (cy0 + cy1) / 2, sZ1 - 15.8, sZ1 - 15.3, 3.2, 12, 'darkMetal', M.darkMetal);
+        // Gooseneck Faucet + White Filter Cup
+        const fx = lay.cubaCenterX, fy = Math.max(4, cy0 - 5);
+        addCylinder(fx, fy, sZ1, sZ1 + 4, 2.4, 10, 'inox', M.inox);
+        addCylinder(fx, fy, sZ1 + 4, sZ1 + 27, 1.1, 10, 'inox', M.inox);
+        addBox(fx - 1.1, fy - 1.1, sZ1 + 25.5, fx + 1.1, fy + 13, sZ1 + 27.6, 'inox', M.inox, 20);
+        addCylinder(fx, fy + 12.2, sZ1 + 21, sZ1 + 26, 1.3, 10, 'inox', M.inox);
+        addCylinder(fx + 5.5, fy + 1, sZ1 + 10, sZ1 + 23, 3.6, 12, 'whiteCeramic', M.whiteCeramic);
+
+        // 5. Realistic Madesa Nice Furniture + Appliances
+        const openA = cam.doorsOpen ? 1.12 : 0;
+        if (state.showMoveis) {
+          lay.modules.forEach((m) => {
+            const isSel = selectedItemId === m.id;
+            const mw = m.x1 - m.x0, md = m.y1 - m.y0, mh = m.z1 - m.z0;
+
+            if (isSel) {
+              addBox(m.x0 - 0.3, m.y0, m.z0 - 0.3, m.x1 + 0.3, m.y0 + 0.6, m.z1 + 0.3, 'selectedTrim', M.selectedTrim, 30);
+            }
+
+            if (m.kind === 'cabinet' && m.wall === 'principal') {
+              const isBase = m.z0 < 20;
+              const legH = isBase ? 12 : 0;
+              const bodyZ0 = m.z0 + legH;
+              const dThick = 1.8;
+              const bodyY1 = m.y1 - dThick;
+
+              if (isBase) {
+                [[m.x0 + 5, m.y0 + 5], [m.x1 - 5, m.y0 + 5], [m.x0 + 5, m.y1 - 6], [m.x1 - 5, m.y1 - 6]].forEach(([px, py]) => {
+                  addCylinder(px, py, m.z0, bodyZ0, 2.0, 8, 'darkMetal', M.darkMetal);
+                });
+              }
+
+              // Open-carcass shell so opening doors reveals shelves & depth
+              addBox(m.x0, m.y0, bodyZ0, m.x1, bodyY1, bodyZ0 + 1.6, 'mdfBody', M.mdfBody, 50);
+              addBox(m.x0, m.y0, m.z1 - 1.6, m.x1, bodyY1, m.z1, 'mdfBody', M.mdfBody, 50);
+              addBox(m.x0, m.y0, bodyZ0, m.x0 + 1.6, bodyY1, m.z1, 'mdfBody', M.mdfBody, 50);
+              addBox(m.x1 - 1.6, m.y0, bodyZ0, m.x1, bodyY1, m.z1, 'mdfBody', M.mdfBody, 50);
+              addBox(m.x0, m.y0, bodyZ0, m.x1, m.y0 + 1.0, m.z1, 'mdfBody', M.mdfBody, 50);
+
+              if (!isBase) {
+                const midZ = bodyZ0 + (m.z1 - bodyZ0) * 0.48;
+                addBox(m.x0 + 1.6, m.y0 + 1.2, midZ, m.x1 - 1.6, bodyY1 - 1.5, midZ + 1.4, 'mdfBody', M.mdfBody, 45);
+                if (mw >= 70) {
+                  addCylinder(m.x0 + mw * 0.25, m.y0 + 14, bodyZ0 + 1.8, bodyZ0 + 5.5, 9, 14, 'whiteCeramic', M.whiteCeramic);
+                  addCylinder(m.x0 + mw * 0.42, m.y0 + 12, midZ + 1.6, midZ + 8.5, 4.2, 10, 'whiteCeramic', M.whiteCeramic);
+                }
+              } else if (m.id === 'balcao_aux') {
+                const midZ = bodyZ0 + (m.z1 - bodyZ0) * 0.5;
+                addBox(m.x0 + 1.6, m.y0 + 1.2, midZ, m.x1 - 1.6, bodyY1 - 1.5, midZ + 1.4, 'mdfBody', M.mdfBody, 45);
+              }
+
+              // Doors / Drawers with Madesa Nice flush aluminum cava strips
+              if (m.id === 'balcao_pia') {
+                const gw = mw * 0.34, dx = m.x0 + gw;
+                addBox(dx - 0.8, m.y0 + 1.2, bodyZ0 + 1.6, dx + 0.8, bodyY1, m.z1 - 1.6, 'mdfBody', M.mdfBody, 40);
+                const bh = m.z1 - bodyZ0, drH = (bh - 1.2) / 3;
+                for (let g = 0; g < 3; g++) {
+                  const gz0 = bodyZ0 + g * (drH + 0.4), gz1 = gz0 + drH;
+                  const pullOut = cam.doorsOpen ? (g === 2 ? 18 : (g === 1 ? 8 : 0)) : 0;
+                  if (pullOut > 0) {
+                    addBox(m.x0 + 2, bodyY1 - 18 + pullOut, gz0 + 2, dx - 2, bodyY1 + pullOut, gz1 - 3, 'mdfBody', M.mdfBody, 40);
+                  }
+                  addBox(m.x0 + 0.3, bodyY1 + pullOut, gz0, dx - 0.4, m.y1 + pullOut, gz1 - 1.8, 'mdfFront', M.mdfFront, 50);
+                  addBox(m.x0 + 0.3, bodyY1 + 0.1 + pullOut, gz1 - 1.8, dx - 0.4, m.y1 + pullOut, gz1, 'cava', M.cava, 30);
+                }
+                const dw = (m.x1 - dx) / 2;
+                addRotBox(dx + 0.3, bodyY1, bodyZ0, dx + dw - 0.3, m.y1, m.z1 - 1.8, [dx + 0.3, m.y1], 'z', openA, 'mdfFront', M.mdfFront, 50);
+                addRotBox(dx + 0.3, bodyY1 + 0.1, m.z1 - 1.8, dx + dw - 0.3, m.y1, m.z1, [dx + 0.3, m.y1], 'z', openA, 'cava', M.cava, 30);
+                addRotBox(dx + dw + 0.3, bodyY1, bodyZ0, m.x1 - 0.3, m.y1, m.z1 - 1.8, [m.x1 - 0.3, m.y1], 'z', -openA, 'mdfFront', M.mdfFront, 50);
+                addRotBox(dx + dw + 0.3, bodyY1 + 0.1, m.z1 - 1.8, m.x1 - 0.3, m.y1, m.z1, [m.x1 - 0.3, m.y1], 'z', -openA, 'cava', M.cava, 30);
+              } else if (m.basculante) {
+                const bAngle = cam.doorsOpen ? -0.95 : 0;
+                addRotBox(m.x0 + 0.3, bodyY1, bodyZ0 + 1.8, m.x1 - 0.3, m.y1, m.z1 - 0.3, [m.x0, m.y1, m.z1], 'x', bAngle, 'mdfFront', M.mdfFront, 50);
+                addRotBox(m.x0 + 0.3, bodyY1 + 0.1, bodyZ0, m.x1 - 0.3, m.y1, bodyZ0 + 1.8, [m.x0, m.y1, m.z1], 'x', bAngle, 'cava', M.cava, 30);
+              } else if (m.style === 'misto' && mw >= 100) {
+                const doorW = mw * 0.72, divX = m.x0 + doorW;
+                addBox(divX - 0.8, m.y0 + 1.2, bodyZ0 + 1.6, divX + 0.8, bodyY1, m.z1 - 1.6, 'wood', M.wood, 40);
+                addBox(divX + 0.8, m.y0 + 1.0, bodyZ0, m.x1 - 0.3, bodyY1, bodyZ0 + 1.6, 'wood', M.wood, 40);
+                addBox(divX + 0.8, m.y0 + 1.0, m.z1 - 1.6, m.x1 - 0.3, bodyY1, m.z1, 'wood', M.wood, 40);
+                addCylinder(divX + (m.x1 - divX) * 0.5, m.y0 + 14, bodyZ0 + 1.8, bodyZ0 + 11, 4.2, 10, 'spiceAmber', M.spiceAmber);
+                const w2 = doorW / 2;
+                [0, 1].forEach((di) => {
+                  const dx0 = m.x0 + di * w2 + 0.3, dx1 = m.x0 + (di + 1) * w2 - 0.3;
+                  const pivX = di === 0 ? dx0 : dx1, ang = di === 0 ? openA : -openA;
+                  addRotBox(dx0, bodyY1, bodyZ0 + 1.8, dx0 + 4, m.y1, m.z1 - 0.3, [pivX, m.y1], 'z', ang, 'mdfFront', M.mdfFront, 40);
+                  addRotBox(dx1 - 4, bodyY1, bodyZ0 + 1.8, dx1, m.y1, m.z1 - 0.3, [pivX, m.y1], 'z', ang, 'mdfFront', M.mdfFront, 40);
+                  addRotBox(dx0 + 4, bodyY1, m.z1 - 4.3, dx1 - 4, m.y1, m.z1 - 0.3, [pivX, m.y1], 'z', ang, 'mdfFront', M.mdfFront, 40);
+                  addRotBox(dx0 + 4, bodyY1, bodyZ0 + 1.8, dx1 - 4, m.y1, bodyZ0 + 5.8, [pivX, m.y1], 'z', ang, 'mdfFront', M.mdfFront, 40);
+                  addRotBox(dx0 + 4, bodyY1 + 0.4, bodyZ0 + 5.8, dx1 - 4, m.y1 - 0.4, m.z1 - 4.3, [pivX, m.y1], 'z', ang, 'smokedGlass', M.smokedGlass, 40);
+                  addRotBox(dx0, bodyY1 + 0.1, bodyZ0, dx1, m.y1, bodyZ0 + 1.8, [pivX, m.y1], 'z', ang, 'cava', M.cava, 30);
+                });
+              } else {
+                const nDoors = m.doors || 1, dw = mw / nDoors;
+                for (let di = 0; di < nDoors; di++) {
+                  const dx0 = m.x0 + di * dw + 0.3, dx1 = m.x0 + (di + 1) * dw - 0.3;
+                  const pivX = (nDoors === 1 || di === 0) ? dx0 : dx1;
+                  const ang = (nDoors === 1 || di === 0) ? openA : -openA;
+                  const cavaTop = isBase;
+                  const pZ0 = cavaTop ? bodyZ0 : bodyZ0 + 1.8;
+                  const pZ1 = cavaTop ? m.z1 - 1.8 : m.z1;
+                  const cZ0 = cavaTop ? m.z1 - 1.8 : bodyZ0;
+                  const cZ1 = cavaTop ? m.z1 : bodyZ0 + 1.8;
+
+                  if (m.style === 'vidro') {
+                    addRotBox(dx0, bodyY1, pZ0, dx0 + 4.5, m.y1, pZ1, [pivX, m.y1], 'z', ang, 'mdfFront', M.mdfFront, 40);
+                    addRotBox(dx1 - 4.5, bodyY1, pZ0, dx1, m.y1, pZ1, [pivX, m.y1], 'z', ang, 'mdfFront', M.mdfFront, 40);
+                    addRotBox(dx0 + 4.5, bodyY1, pZ1 - 4.5, dx1 - 4.5, m.y1, pZ1, [pivX, m.y1], 'z', ang, 'mdfFront', M.mdfFront, 40);
+                    addRotBox(dx0 + 4.5, bodyY1, pZ0, dx1 - 4.5, m.y1, pZ0 + 4.5, [pivX, m.y1], 'z', ang, 'mdfFront', M.mdfFront, 40);
+                    addRotBox(dx0 + 4.5, bodyY1 + 0.4, pZ0 + 4.5, dx1 - 4.5, m.y1 - 0.4, pZ1 - 4.5, [pivX, m.y1], 'z', ang, 'smokedGlass', M.smokedGlass, 40);
+                  } else {
+                    addRotBox(dx0, bodyY1, pZ0, dx1, m.y1, pZ1, [pivX, m.y1], 'z', ang, 'mdfFront', M.mdfFront, 50);
+                  }
+                  addRotBox(dx0, bodyY1 + 0.1, cZ0, dx1, m.y1, cZ1, [pivX, m.y1], 'z', ang, 'cava', M.cava, 30);
+                }
+              }
+            } else if (m.kind === 'cabinet' && m.wall === 'esquerda') {
+              const dThick = 1.8, bodyX1 = m.x1 - dThick;
+              addBox(m.x0, m.y0, m.z0, bodyX1, m.y1, m.z0 + 1.6, 'mdfBody', M.mdfBody, 50);
+              addBox(m.x0, m.y0, m.z1 - 1.6, bodyX1, m.y1, m.z1, 'mdfBody', M.mdfBody, 50);
+              addBox(m.x0, m.y0, m.z0, bodyX1, m.y0 + 1.6, m.z1, 'mdfBody', M.mdfBody, 50);
+              addBox(m.x0, m.y1 - 1.6, m.z0, bodyX1, m.y1, m.z1, 'mdfBody', M.mdfBody, 50);
+              const midZ = (m.z0 + m.z1) / 2;
+              addBox(m.x0 + 1, m.y0 + 1.6, midZ, bodyX1 - 1, m.y1 - 1.6, midZ + 1.4, 'mdfBody', M.mdfBody, 40);
+              if (m.sliding) {
+                const dw = md * 0.52;
+                const slideOff = cam.doorsOpen ? 16 : 0;
+                addBox(bodyX1, m.y0 + 0.3 + slideOff, m.z0 + 0.3, bodyX1 + 0.9, m.y0 + dw + slideOff, m.z1 - 0.3, 'mdfSide', M.mdfSide, 50);
+                addBox(bodyX1 + 0.9, m.y1 - dw, m.z0 + 0.3, m.x1, m.y1 - 0.3, m.z1 - 0.3, 'mdfFront', M.mdfFront, 50);
+              } else {
+                const angE = cam.doorsOpen ? -openA : 0;
+                addRotBox(bodyX1, m.y0 + 0.3, m.z0 + 1.8, m.x1, m.y1 - 0.3, m.z1 - 0.3, [m.x1, m.y1 - 0.3], 'z', angE, 'mdfFront', M.mdfFront, 50);
+                addRotBox(bodyX1 + 0.1, m.y0 + 0.3, m.z0, m.x1, m.y1 - 0.3, m.z0 + 1.8, [m.x1, m.y1 - 0.3], 'z', angE, 'cava', M.cava, 30);
+              }
+            } else if (m.kind === 'oven_base') {
+              const legH = 12, bodyZ0 = m.z0 + legH;
+              [[m.x0 + 5, m.y0 + 5], [m.x1 - 5, m.y0 + 5], [m.x0 + 5, m.y1 - 6], [m.x1 - 5, m.y1 - 6]].forEach(([px, py]) => {
+                addCylinder(px, py, m.z0, bodyZ0, 2.0, 8, 'darkMetal', M.darkMetal);
+              });
+              addBox(m.x0, m.y0, bodyZ0, m.x1, m.y1, m.z1 - 4, 'mdfSide', M.mdfSide, 55);
+              addBox(m.x0 + 10, m.y1 - 2, bodyZ0, m.x1 - 10, m.y1, bodyZ0 + 4, 'cava', M.cava, 30);
+              addBox(m.x0, m.y0, m.z1 - 4, m.x1, m.y1, m.z1, 'wood', M.wood, 55);
+            } else if (m.kind === 'oven') {
+              addBox(m.x0, m.y0, m.z0, m.x1, m.y1 + 0.6, m.z1, 'darkMetal', M.darkMetal, 40);
+              addBox(m.x0 + 1.2, m.y1 + 0.6, m.z1 - 9, m.x1 - 1.2, m.y1 + 1.3, m.z1 - 0.8, 'blackGlass', M.blackGlass, 30);
+              addCylinder(m.x0 + 12, m.y1 + 1.7, m.z1 - 6, m.z1 - 3.5, 1.8, 12, 'inox', M.inox);
+              addCylinder(m.x1 - 12, m.y1 + 1.7, m.z1 - 6, m.z1 - 3.5, 1.8, 12, 'inox', M.inox);
+              addBox((m.x0 + m.x1) / 2 - 7, m.y1 + 1.4, m.z1 - 6.2, (m.x0 + m.x1) / 2 + 7, m.y1 + 1.6, m.z1 - 3.2, 'ledCyan', M.ledCyan, 20);
+              addBox(m.x0 + 4, m.y1 - 4, m.z0 + 4, m.x1 - 4, m.y1 + 0.4, m.z1 - 11, 'darkMetal', M.darkMetal, 30);
+              addBox(m.x0 + 5, m.y1 - 1, m.z0 + 22, m.x1 - 5, m.y1 + 0.2, m.z0 + 23.2, 'inox', M.inox, 20);
+              addBox(m.x0 + 2, m.y1 + 0.7, m.z0 + 2, m.x1 - 2, m.y1 + 1.2, m.z1 - 9.5, 'smokedGlass', M.smokedGlass, 30);
+              addBox(m.x0 + 4, m.y1 + 2.4, m.z1 - 14, m.x1 - 4, m.y1 + 3.4, m.z1 - 12, 'inox', M.inox, 20);
+              addBox(m.x0 + 6, m.y1 + 1.2, m.z1 - 13.5, m.x0 + 8, m.y1 + 2.5, m.z1 - 12.5, 'cava', M.cava, 15);
+              addBox(m.x1 - 8, m.y1 + 1.2, m.z1 - 13.5, m.x1 - 6, m.y1 + 2.5, m.z1 - 12.5, 'cava', M.cava, 15);
+            } else if (m.kind === 'cooktop') {
+              addBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 1.1, 'blackGlass', M.blackGlass, 40);
+              addBox(m.x0 + 0.5, m.y0 + 0.5, m.z0 + 1.0, m.x1 - 0.5, m.y1 - 0.5, m.z0 + 1.2, 'cava', M.cava, 20);
+              [[m.x0 + 16, m.y0 + 15, 7.5], [m.x1 - 16, m.y0 + 15, 8.8], [m.x0 + 16, m.y1 - 17, 9.2], [m.x1 - 16, m.y1 - 17, 7.0]].forEach(([bx, by, br]) => {
+                addCylinder(bx, by, m.z0 + 1.15, m.z0 + 1.32, br, 16, 'darkMetal', M.darkMetal);
+                addCylinder(bx, by, m.z0 + 1.32, m.z0 + 1.4, br - 1.2, 16, 'blackGlass', M.blackGlass);
+              });
+              addBox((m.x0 + m.x1) / 2 - 14, m.y1 - 6, m.z0 + 1.2, (m.x0 + m.x1) / 2 + 14, m.y1 - 3, m.z0 + 1.45, 'ledCyan', M.ledCyan, 20);
+            } else if (m.kind === 'depurador') {
+              addBox(m.x0, 0, m.z0 + 1.5, m.x1, m.y1 - 2, m.z1, 'inox', M.inox, 45);
+              addBox(m.x0 + 4, 4, m.z0 + 0.8, m.x1 - 4, m.y1 - 6, m.z0 + 1.6, 'cava', M.cava, 25);
+              addBox(m.x0 + 4, 3, m.z0 + 0.4, m.x1 - 4, 6, m.z0 + 1.1, 'ledGlow', M.ledGlow, 25);
+              addBox(m.x0 + 0.5, m.y1 - 3, m.z0 + 0.5, m.x1 - 0.5, m.y1 + 2.5, m.z0 + 1.3, 'smokedGlass', M.smokedGlass, 30);
+              for (let bi = 0; bi < 4; bi++) {
+                addBox(m.x1 - 18 + bi * 3.5, m.y1 - 2.2, m.z0 + 3, m.x1 - 16 + bi * 3.5, m.y1 - 1.5, m.z0 + 5, 'darkMetal', M.darkMetal, 10);
+              }
+            } else if (m.kind === 'hood_wall') {
+              const cxMid = (m.x0 + m.x1) / 2;
+              addBox(m.x0, 0, m.z0, m.x1, m.y1, m.z0 + 6, 'inox', M.inox, 45);
+              addBox(m.x0 + 1, m.y1 - 1, m.z0 + 0.2, m.x1 - 1, m.y1 + 0.4, m.z0 + 4, 'blackGlass', M.blackGlass, 30);
+              addBox(cxMid - 12, 0, m.z0 + 6, cxMid + 12, 24, m.z1, 'inox', M.inox, 45);
+            } else if (m.kind === 'spice_rack') {
+              addBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 1.8, 'wood', M.wood, 50);
+              addBox(m.x0, m.y0, m.z1 - 1.8, m.x1, m.y1, m.z1, 'wood', M.wood, 50);
+              addBox(m.x0, m.y0, m.z0, m.x1, m.y0 + 1.4, m.z1, 'wood', M.wood, 50);
+              addBox(m.x0, m.y0, m.z0, m.x0 + 1.8, m.y1, m.z1, 'wood', M.wood, 50);
+              addBox(m.x1 - 1.8, m.y0, m.z0, m.x1, m.y1, m.z1, 'wood', M.wood, 50);
+              const bw = mw / m.bays;
+              for (let b = 1; b < m.bays; b++) {
+                const bx = m.x0 + b * bw;
+                addBox(bx - 0.8, m.y0 + 1.4, m.z0 + 1.8, bx + 0.8, m.y1, m.z1 - 1.8, 'wood', M.wood, 40);
+              }
+              const jarMats = [['spiceRed', M.spiceRed], ['spiceAmber', M.spiceAmber], ['spiceGreen', M.spiceGreen], ['whiteCeramic', M.whiteCeramic]];
+              for (let j = 0; j < Math.floor(mw / 16); j++) {
+                const jx = m.x0 + 8 + j * 16;
+                if (Math.abs((jx - m.x0) % bw) < 3) continue;
+                const [jk, jo] = jarMats[j % jarMats.length];
+                addCylinder(jx, m.y0 + m.y1 * 0.55, m.z0 + 1.8, m.z0 + 10.5, 2.8, 10, jk, jo);
+                addCylinder(jx, m.y0 + m.y1 * 0.55, m.z0 + 10.5, m.z0 + 12.2, 2.5, 10, 'darkMetal', M.darkMetal);
+              }
+            } else if (m.kind === 'vertical_niche') {
+              addBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 1.6, 'wood', M.wood, 40);
+              addBox(m.x0, m.y0, m.z1 - 1.6, m.x1, m.y1, m.z1, 'wood', M.wood, 40);
+              addBox(m.x0, m.y0, m.z0, m.x0 + 1.5, m.y1, m.z1, 'wood', M.wood, 40);
+              addBox(m.x1 - 1.5, m.y0, m.z0, m.x1, m.y1, m.z1, 'wood', M.wood, 40);
+              addBox(m.x0, m.y0, m.z0, m.x1, m.y0 + 1.2, m.z1, 'wood', M.wood, 40);
+              for (let sh = 1; sh < m.shelves; sh++) {
+                const sz = m.z0 + (mh / m.shelves) * sh;
+                addBox(m.x0 + 1.5, m.y0 + 1.2, sz - 0.8, m.x1 - 1.5, m.y1, sz + 0.8, 'wood', M.wood, 40);
+                addCylinder((m.x0 + m.x1) / 2, m.y0 + 14, sz + 0.8, sz + 13, 3.3, 10, 'spiceGreen', M.spiceGreen);
+              }
+            } else if (m.kind === 'open_shelf_left') {
+              addBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 1.6, 'wood', M.wood, 45);
+              addBox(m.x0, m.y0, m.z1 - 1.6, m.x1, m.y1, m.z1, 'wood', M.wood, 45);
+              addBox(m.x0, m.y0, m.z0, m.x0 + 1.5, m.y1, m.z1, 'wood', M.wood, 45);
+              addBox(m.x0, m.y0, m.z0, m.x1, m.y0 + 1.5, m.z1, 'wood', M.wood, 45);
+              for (let sh = 1; sh < (m.shelves || 2); sh++) {
+                const sz = m.z0 + (mh / (m.shelves || 2)) * sh;
+                addBox(m.x0 + 1.5, m.y0 + 1.5, sz - 0.8, m.x1, m.y1, sz + 0.8, 'wood', M.wood, 45);
+                addCylinder(m.x0 + 15, (m.y0 + m.y1) * 0.5, sz + 0.8, sz + 12, 4.5, 10, 'whiteCeramic', M.whiteCeramic);
+              }
+            } else if (m.kind === 'open_niche') {
+              addBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 1.8, 'wood', M.wood, 45);
+              addBox(m.x0, m.y0, m.z1 - 1.8, m.x1, m.y1, m.z1, 'wood', M.wood, 45);
+              addBox(m.x0, m.y0, m.z0, m.x0 + 1.8, m.y1, m.z1, 'wood', M.wood, 45);
+              addBox(m.x0, m.y0, m.z0, m.x1, m.y0 + 1.6, m.z1, 'wood', M.wood, 45);
+              addBox(m.x0, m.y1 - 1.8, m.z0, m.x1, m.y1, m.z1, 'wood', M.wood, 45);
+              // Realistic 3D Microwave inside niche facing +X
+              addBox(m.x0 + 3, 7, m.z0 + 2, m.x1 - 2, 53, m.z0 + 31, 'whiteCeramic', M.whiteCeramic, 40);
+              addBox(m.x1 - 2.1, 9, m.z0 + 5, m.x1 - 1.4, 39, m.z0 + 28, 'darkMetal', M.darkMetal, 20);
+              addBox(m.x1 - 1.9, 12, m.z0 + 8, m.x1 - 1.1, 36, m.z0 + 25, 'smokedGlass', M.smokedGlass, 20);
+              addBox(m.x1 - 2.0, 42, m.z0 + 6, m.x1 - 1.3, 50, m.z0 + 27, 'blackGlass', M.blackGlass, 20);
+              addBox(m.x1 - 1.7, 43.5, m.z0 + 21, m.x1 - 1.0, 48.5, m.z0 + 25, 'ledCyan', M.ledCyan, 15);
+            } else if (m.kind === 'fridge') {
+              const gz0 = m.z0 + 2.5, splitZ = gz0 + (m.z1 - gz0) * 0.68;
+              [[m.x0 + 4, m.y0 + 4], [m.x1 - 4, m.y0 + 4], [m.x0 + 4, m.y1 - 5], [m.x1 - 4, m.y1 - 5]].forEach(([px, py]) => {
+                addCylinder(px, py, 0, gz0, 2.2, 8, 'darkMetal', M.darkMetal);
+              });
+              addBox(m.x0, m.y0, gz0, m.x1, m.y1 - 5, m.z1, 'fridgeBody', M.fridgeBody, 70);
+              addBox(m.x0 + 0.4, m.y1 - 5, gz0, m.x1 - 0.4, m.y1, splitZ - 0.6, 'fridgeBody', M.fridgeBody, 70);
+              addBox(m.x0 + 0.4, m.y1 - 5, splitZ + 0.6, m.x1 - 0.4, m.y1, m.z1, 'fridgeBody', M.fridgeBody, 70);
+              addBox(m.x0 + 0.6, m.y1 - 4.8, splitZ - 0.6, m.x1 - 0.6, m.y1 - 0.5, splitZ + 0.6, 'darkMetal', M.darkMetal, 20);
+              // Recessed side grip slot + AutoSense LED display
+              addBox(m.x0 + 0.3, m.y1 - 1.4, splitZ + 4, m.x0 + 2.8, m.y1 + 0.2, splitZ + 38, 'cava', M.cava, 20);
+              addBox(m.x0 + 0.3, m.y1 - 1.4, splitZ - 32, m.x0 + 2.8, m.y1 + 0.2, splitZ - 4, 'cava', M.cava, 20);
+              addBox((m.x0 + m.x1) / 2 - 5, m.y1 - 0.1, splitZ + 20, (m.x0 + m.x1) / 2 + 5, m.y1 + 0.3, splitZ + 34, 'blackGlass', M.blackGlass, 20);
+              addBox((m.x0 + m.x1) / 2 - 3.5, m.y1 + 0.2, splitZ + 26, (m.x0 + m.x1) / 2 + 3.5, m.y1 + 0.5, splitZ + 30, 'ledCyan', M.ledCyan, 15);
+            }
+          });
+        }
+
+        // Upload & render opaque batches, then transparent batches
+        gl.useProgram(prog);
+        const warm = cam.lighting === 'warm';
+        gl.uniform3f(loc.uCenter, cx, cy, cz);
+        gl.uniform1f(loc.uRoomW, lay.W);
+        gl.uniform3f(loc.uRight, right.x, right.y, right.z);
+        gl.uniform3f(loc.uUp, up.x, up.y, up.z);
+        gl.uniform3f(loc.uFwd, fwd.x, fwd.y, fwd.z);
+        gl.uniform1f(loc.uBaseScale, baseScale);
+        gl.uniform1f(loc.uPerspective, cam.perspective ? 1.0 : 0.0);
+        gl.uniform2f(loc.uViewport, w, h);
+        gl.uniform2f(loc.uPan, cam.panX, cam.panY);
+        gl.uniform3f(loc.uLightDir, 0.52, -0.68, 0.85);
+        gl.uniform3f(loc.uLightColor, warm ? 0.82 : 0.92, warm ? 0.74 : 0.92, warm ? 0.62 : 0.94);
+        gl.uniform3f(loc.uFillDir, -0.65, 0.45, 0.35);
+        gl.uniform3f(loc.uFillColor, 0.30, 0.34, 0.40);
+        gl.uniform3f(loc.uAmbientTop, warm ? 0.42 : 0.54, warm ? 0.39 : 0.55, warm ? 0.35 : 0.58);
+        gl.uniform3f(loc.uAmbientBot, warm ? 0.24 : 0.30, warm ? 0.22 : 0.31, warm ? 0.20 : 0.33);
+        gl.uniform3f(loc.uPointPos, 110 - cx, (lay.W - 22) - cy, 175 - cz);
+        gl.uniform3f(loc.uPointColor, 1.0, 0.84, 0.62);
+        gl.uniform1f(loc.uPointIntensity, warm ? 1.45 : 0.35);
+        gl.uniform3f(loc.uCamPos, camDir.x * fovDist, camDir.y * fovDist, camDir.z * fovDist);
+
+        const stride = 9 * 4;
+        gl.bindBuffer(gl.ARRAY_BUFFER, glEngine.vbo);
+        gl.enableVertexAttribArray(loc.aPos);
+        gl.enableVertexAttribArray(loc.aNorm);
+        gl.enableVertexAttribArray(loc.aUv);
+        gl.enableVertexAttribArray(loc.aAo);
+        gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, stride, 0);
+        gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, stride, 3 * 4);
+        gl.vertexAttribPointer(loc.aUv, 2, gl.FLOAT, false, stride, 6 * 4);
+        gl.vertexAttribPointer(loc.aAo, 1, gl.FLOAT, false, stride, 8 * 4);
+
+        const drawList = Object.values(batches).filter(b => b.verts.length > 0);
+        const opaque = drawList.filter(b => !b.transparent);
+        const transp = drawList.filter(b => b.transparent);
+
+        function drawBatch(b) {
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, glEngine.textures[b.tex] || glEngine.textures.plain);
+          gl.uniform1i(loc.uTex, 0);
+          gl.uniform4f(loc.uColor, b.color[0], b.color[1], b.color[2], b.color[3]);
+          gl.uniform1f(loc.uTexMix, b.texMix);
+          gl.uniform1f(loc.uSpec, b.spec);
+          gl.uniform1f(loc.uShininess, b.shininess);
+          gl.uniform3f(loc.uEmissive, b.emissive[0], b.emissive[1], b.emissive[2]);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.verts), gl.DYNAMIC_DRAW);
+          gl.drawArrays(gl.TRIANGLES, 0, b.verts.length / 9);
+        }
+
+        gl.disable(gl.BLEND);
+        gl.depthMask(true);
+        opaque.forEach(drawBatch);
+
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        transp.forEach(drawBatch);
+        gl.depthMask(true);
+
+        // 6. 2D HUD Overlay for crisp dimensions & Quadro label
+        const hudLabels = [];
+        if (state.showInfra && state.quadroEletrico) {
+          const qp = project(1, (lay.quadro.y0 + lay.quadro.y1) / 2, lay.quadro.z1);
+          hudLabels.push({ x: qp.x, y: qp.y - 12, text: 'Quadro Elétrico', color: T.warning });
+        }
+        if (state.showCotas) {
+          const addHudDim = (a, b, text, color) => {
+            const pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
+            hudCtx.save();
+            hudCtx.beginPath(); hudCtx.moveTo(pa.x, pa.y); hudCtx.lineTo(pb.x, pb.y);
+            hudCtx.strokeStyle = color; hudCtx.lineWidth = 1.5; hudCtx.stroke();
+            hudCtx.restore();
+            hudLabels.push({ x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2, text, color });
+          };
+          addHudDim([0, lay.W + 26, 0], [lay.L, lay.W + 26, 0], `${lay.L} cm`, T.fg);
+          addHudDim([lay.L + 14, 0, 0], [lay.L + 14, lay.W, 0], `${lay.W} cm`, T.fg);
+          addHudDim([-12, 0, 0], [-12, 0, lay.H], `${lay.H} cm`, T.fg);
+          addHudDim([lay.pia.x0, lay.W + 10, 0], [lay.pia.x1, lay.W + 10, 0], `Pia ${lay.pia.w}`, T.c1);
+          addHudDim([lay.fogao.x0, lay.W + 10, 0], [lay.fogao.x1, lay.W + 10, 0], `Fogão ${lay.fogao.w}`, T.c2);
+          addHudDim([lay.geladeira.x0, lay.W + 10, 0], [lay.geladeira.x1, lay.W + 10, 0], `Gelad. ${lay.geladeira.w}`, T.c3);
+        }
+
+        hudCtx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        hudCtx.textAlign = 'center';
+        hudCtx.textBaseline = 'middle';
+        hudLabels.forEach((lb) => {
+          const tw = hudCtx.measureText(lb.text).width + 10;
+          hudCtx.fillStyle = hexOrColorWithAlpha(T.bg, 0.9);
+          hudCtx.strokeStyle = hexOrColorWithAlpha(lb.color, 0.6);
+          hudCtx.lineWidth = 1;
+          roundRect(hudCtx, lb.x - tw / 2, lb.y - 9, tw, 18, 4);
+          hudCtx.fill(); hudCtx.stroke();
+          hudCtx.fillStyle = lb.color;
+          hudCtx.fillText(lb.text, lb.x, lb.y + 0.5);
+        });
+
+        $('cam-readout').textContent = `WebGL • ${cam.perspective ? 'Perspectiva' : 'Axonométrica'} • ${Math.round(cam.zoom * 100)}%`;
+      }
+
+      function render3DFallback2D(ctx, lay, T, PAL, w, h, camDir, project) {
+        const faces = [], lines = [];
         function pushQuad(pts3d, fill, stroke, lineWidth = 1, layer = 0, dashed = false) {
           const pts = pts3d.map(p => project(p[0], p[1], p[2]));
           const avgDepth = (pts[0].depth + pts[1].depth + pts[2].depth + pts[3].depth) / 4;
           faces.push({ pts, fill, stroke, lineWidth, layer, avgDepth, dashed });
         }
-
-        function pushLine(a, b, color, width = 1.2, layer = 1, dashed = false) {
-          const pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
-          lines.push({ pa, pb, color, width, layer, avgDepth: (pa.depth + pb.depth) / 2, dashed });
-        }
-
-        function pushSolidBox(x0, y0, z0, x1, y1, z1, fills, stroke, layer = 2) {
-          const boxFaces = [
-            { n: [0, 0, 1],  pts: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], f: fills.top },
-            { n: [0, 0, -1], pts: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], f: fills.bot || fills.side },
-            { n: [0, 1, 0],  pts: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], f: fills.back || fills.side },
+        function pushBox(x0, y0, z0, x1, y1, z1, fills, stroke) {
+          [
+            { n: [0, 0, 1], pts: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], f: fills.top },
             { n: [0, -1, 0], pts: [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], f: fills.front },
             { n: [-1, 0, 0], pts: [[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], f: fills.side },
-            { n: [1, 0, 0],  pts: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], f: fills.side }
-          ];
-          boxFaces.forEach((bf) => {
-            const dot = bf.n[0] * camDir.x + bf.n[1] * camDir.y + bf.n[2] * camDir.z;
-            if (dot > -0.02) pushQuad(bf.pts, bf.f, stroke, 1.1, layer);
+            { n: [1, 0, 0], pts: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], f: fills.side }
+          ].forEach((bf) => {
+            if (bf.n[0] * camDir.x + bf.n[1] * camDir.y + bf.n[2] * camDir.z > -0.02) pushQuad(bf.pts, bf.f, stroke, 1.1, 2);
           });
         }
-
         pushQuad([[0, 0, 0], [lay.L, 0, 0], [lay.L, lay.W, 0], [0, lay.W, 0]], T.content, T.border, 1.5, 0);
-
-        const wallDefs = [
-          { normal: [0, -1, 0], pts: [[0, 0, 0], [lay.L, 0, 0], [lay.L, 0, lay.H], [0, 0, lay.H]], fill: hexOrColorWithAlpha(T.card, 0.94) },
-          { normal: [0, 1, 0],  pts: [[0, lay.W, 0], [lay.L, lay.W, 0], [lay.L, lay.W, lay.H], [0, lay.W, lay.H]], fill: hexOrColorWithAlpha(T.card, 0.72) },
-          { normal: [1, 0, 0],  pts: [[0, 0, 0], [0, lay.W, 0], [0, lay.W, lay.H], [0, 0, lay.H]], fill: hexOrColorWithAlpha(T.card, 0.85) },
-          { normal: [-1, 0, 0], pts: [[lay.L, 0, 0], [lay.L, lay.W, 0], [lay.L, lay.W, lay.H], [lay.L, 0, lay.H]], fill: hexOrColorWithAlpha(T.card, 0.85) }
-        ];
-        wallDefs.forEach((wd) => {
-          const dot = wd.normal[0] * camDir.x + wd.normal[1] * camDir.y + wd.normal[2] * camDir.z;
-          if (cam.cutaway && dot < -0.08) {
-            pushQuad(wd.pts, hexOrColorWithAlpha(T.muted, 0.04), hexOrColorWithAlpha(T.muted, 0.3), 1, 0, true);
-          } else {
-            pushQuad(wd.pts, wd.fill, T.border, 1.4, 0, false);
-          }
-        });
-
-        if (state.portaAtiva) {
-          pushQuad([[0.4, state.portaPos, 0], [0.4, state.portaPos + state.portaL, 0], [0.4, state.portaPos + state.portaL, state.portaA], [0.4, state.portaPos, state.portaA]],
-            hexOrColorWithAlpha(T.warning, 0.14), T.warning, 1.5, 1);
-        }
-        if (state.passagemLav) {
-          pushQuad([[lay.L - 0.4, 74, 0], [lay.L - 0.4, 148, 0], [lay.L - 0.4, 148, 210], [lay.L - 0.4, 74, 210]],
-            hexOrColorWithAlpha(T.c3, 0.12), T.c3, 1.4, 1);
-        }
-        if (state.showInfra && state.quadroEletrico) {
-          pushQuad([[0.6, lay.quadro.y0, lay.quadro.z0], [0.6, lay.quadro.y1, lay.quadro.z0], [0.6, lay.quadro.y1, lay.quadro.z1], [0.6, lay.quadro.y0, lay.quadro.z1]],
-            hexOrColorWithAlpha(T.warning, 0.45), T.warning, 1.6, 2);
-          const qp = project(1, (lay.quadro.y0 + lay.quadro.y1) / 2, lay.quadro.z1);
-          labels.push({ x: qp.x, y: qp.y - 10, text: 'Quadro Elétrico', color: T.warning });
-        }
-
-        if (state.showGrade) {
-          for (let gx = 10; gx < lay.L; gx += 10) {
-            const m = gx % 50 === 0;
-            pushLine([gx, 0, 0.2], [gx, lay.W, 0.2], hexOrColorWithAlpha(T.muted, m ? 0.26 : 0.1), m ? 1 : 0.6, 1);
-          }
-          for (let gy = 10; gy < lay.W; gy += 10) {
-            const m = gy % 50 === 0;
-            pushLine([0, gy, 0.2], [lay.L, gy, 0.2], hexOrColorWithAlpha(T.muted, m ? 0.26 : 0.1), m ? 1 : 0.6, 1);
-          }
-        }
-
-        if (state.mesaOposta) {
-          pushSolidBox(185, lay.W - 38, 72, 295, lay.W, 76, { top: '#334155', front: '#1e293b', side: '#1e293b' }, T.fg, 2);
-        }
-
-        const sZ0 = lay.altPedra - lay.espPedra, sZ1 = lay.altPedra;
-        pushSolidBox(lay.pia.x0, 0, sZ0, lay.pia.x1, lay.prof, sZ1,
-          { top: '#1e293b', front: '#0f172a', side: '#0f172a' }, T.fg, 2);
-        if (lay.frontao > 0) {
-          pushSolidBox(lay.pia.x0, 0, sZ1, lay.pia.x1, 2.5, sZ1 + lay.frontao,
-            { top: '#334155', front: '#1e293b', side: '#1e293b' }, T.fg, 2);
-        }
-        const cx0 = lay.cubaCenterX - lay.cubaL / 2, cx1 = lay.cubaCenterX + lay.cubaL / 2;
-        const cy0 = (lay.prof - lay.cubaP) / 2, cy1 = (lay.prof + lay.cubaP) / 2;
-        pushQuad([[cx0, cy0, sZ1 + 0.4], [cx1, cy0, sZ1 + 0.4], [cx1, cy1, sZ1 + 0.4], [cx0, cy1, sZ1 + 0.4]],
-          '#64748b', '#cbd5e1', 1.2, 2);
-
         if (state.showMoveis) {
-          lay.modules.forEach((m) => {
-            const isSel = selectedItemId === m.id;
-            const strokeCol = isSel ? T.primary : PAL.groove;
-
-            if (m.kind === 'cabinet') {
-              const fills = m.style === 'vidro'
-                ? { top: PAL.doorTop, front: PAL.glass, side: PAL.doorSide }
-                : { top: PAL.doorTop, front: PAL.doorFront, side: PAL.doorSide };
-              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, fills, strokeCol, 2);
-              const mw = m.x1 - m.x0, mh = m.z1 - m.z0;
-              if (m.wall === 'principal') {
-                if (m.id === 'balcao_pia') {
-                  const gw = mw * 0.34;
-                  const dx = m.x0 + gw;
-                  pushLine([dx, m.y1 + 0.3, m.z0], [dx, m.y1 + 0.3, m.z1], PAL.groove, 1.2, 2);
-                  pushLine([dx + (m.x1 - dx) / 2, m.y1 + 0.3, m.z0], [dx + (m.x1 - dx) / 2, m.y1 + 0.3, m.z1], PAL.groove, 1.1, 2);
-                  pushLine([m.x0, m.y1 + 0.3, m.z0 + mh * 0.33], [dx, m.y1 + 0.3, m.z0 + mh * 0.33], PAL.groove, 1, 2);
-                  pushLine([m.x0, m.y1 + 0.3, m.z0 + mh * 0.66], [dx, m.y1 + 0.3, m.z0 + mh * 0.66], PAL.groove, 1, 2);
-                  pushLine([m.x0 + 2, m.y1 + 0.4, m.z1 - 2.5], [m.x1 - 2, m.y1 + 0.4, m.z1 - 2.5], PAL.groove, 2.2, 2);
-                } else {
-                  if (m.doors === 2) {
-                    pushLine([m.x0 + mw / 2, m.y1 + 0.3, m.z0], [m.x0 + mw / 2, m.y1 + 0.3, m.z1], PAL.groove, 1.1, 2);
-                  }
-                  if (m.z0 >= 100) {
-                    pushLine([m.x0 + 2, m.y1 + 0.4, m.z0 + 2.5], [m.x1 - 2, m.y1 + 0.4, m.z0 + 2.5], PAL.groove, 2, 2);
-                  }
-                }
-              } else if (m.wall === 'esquerda') {
-                if (m.sliding) {
-                  const midY = (m.y0 + m.y1) / 2;
-                  pushLine([m.x1 + 0.3, midY, m.z0], [m.x1 + 0.3, midY, m.z1], PAL.groove, 1.4, 2);
-                } else {
-                  pushLine([m.x1 + 0.3, m.y0 + 2, m.z0 + 2.5], [m.x1 + 0.3, m.y1 - 2, m.z0 + 2.5], PAL.groove, 2, 2);
-                }
-              }
-            } else if (m.kind === 'open_shelf_left') {
-              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 2, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              pushSolidBox(m.x0, m.y0, m.z1 - 2, m.x1, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              pushSolidBox(m.x0, m.y0, m.z0, m.x0 + 1.5, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              const mh = m.z1 - m.z0;
-              for (let sh = 1; sh < (m.shelves || 2); sh++) {
-                const sz = m.z0 + (mh / (m.shelves || 2)) * sh;
-                pushSolidBox(m.x0, m.y0, sz - 0.8, m.x1, m.y1, sz + 0.8, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, PAL.groove, 2);
-              }
-            } else if (m.kind === 'open_niche') {
-              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 2, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              pushSolidBox(m.x0, m.y0, m.z1 - 2, m.x1, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              pushSolidBox(m.x0, m.y0, m.z0, m.x0 + 2, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              pushSolidBox(m.x0 + 3, 6, m.z0 + 2, m.x1 - 2, 54, m.z0 + 31, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, '#334155', 2);
-            } else if (m.kind === 'vertical_niche') {
-              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 2, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              pushSolidBox(m.x0, m.y0, m.z1 - 2, m.x1, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              pushSolidBox(m.x0, 0, m.z0, m.x1, 1.5, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              const mh = m.z1 - m.z0;
-              for (let sh = 1; sh < m.shelves; sh++) {
-                const sz = m.z0 + (mh / m.shelves) * sh;
-                pushSolidBox(m.x0, m.y0, sz - 0.8, m.x1, m.y1, sz + 0.8, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, PAL.groove, 2);
-              }
-            } else if (m.kind === 'depurador') {
-              pushSolidBox(m.x0, 0, m.z0, m.x1, m.y1, m.z1, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, isSel ? T.primary : '#475569', 2);
-              pushLine([m.x0 + 4, m.y1 + 0.3, m.z0 + 3], [m.x1 - 4, m.y1 + 0.3, m.z0 + 3], '#334155', 1.8, 2);
-            } else if (m.kind === 'spice_rack') {
-              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z0 + 2, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              pushSolidBox(m.x0, m.y0, m.z1 - 2, m.x1, m.y1, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              pushSolidBox(m.x0, 0, m.z0, m.x1, 1.5, m.z1, { top: PAL.openWood, front: PAL.openWood, side: PAL.openWood }, strokeCol, 2);
-              const bw = (m.x1 - m.x0) / m.bays;
-              for (let b = 0; b <= m.bays; b++) {
-                const bx = m.x0 + b * bw;
-                pushLine([bx, m.y1, m.z0], [bx, m.y1, m.z1], PAL.groove, 1.4, 2);
-                pushLine([bx, 0, m.z0], [bx, m.y1, m.z0], PAL.groove, 1.1, 2);
-              }
-            } else if (m.kind === 'oven_base') {
-              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1 - 4, { top: PAL.doorTop, front: PAL.body, side: PAL.doorSide }, strokeCol, 2);
-              pushSolidBox(m.x0, m.y0, m.z1 - 4, m.x1, m.y1, m.z1, { top: PAL.body, front: PAL.doorSide, side: PAL.doorSide }, T.fg, 2);
-            } else if (m.kind === 'oven') {
-              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1 + 0.5, m.z1, { top: '#334155', front: '#0f172a', side: '#1e293b' }, T.c2, 2);
-            } else if (m.kind === 'cooktop') {
-              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, { top: '#0f172a', front: '#0f172a', side: '#0f172a' }, T.c2, 2);
-            } else if (m.kind === 'hood_wall') {
-              const cw = m.x1 - m.x0, chW = cw * 0.34, cxMid = (m.x0 + m.x1) / 2;
-              pushSolidBox(m.x0, 0, m.z0, m.x1, m.y1, m.z0 + 8, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, '#475569', 2);
-              pushSolidBox(cxMid - chW / 2, 0, m.z0 + 8, cxMid + chW / 2, 24, m.z1, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, '#475569', 2);
-            } else if (m.kind === 'hood_builtin') {
-              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, { top: PAL.doorTop, front: PAL.doorFront, side: PAL.doorSide }, strokeCol, 2);
-            } else if (m.kind === 'fridge') {
-              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, { top: shadeHex('#cbd5e1', 1.04), front: '#cbd5e1', side: '#94a3b8' }, T.c3, 2);
-            } else if (m.kind === 'appliance') {
-              pushSolidBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, '#334155', 2);
-            }
-          });
+          lay.modules.forEach((m) => pushBox(m.x0, m.y0, m.z0, m.x1, m.y1, m.z1, { top: PAL.doorTop, front: PAL.doorFront, side: PAL.doorSide }, PAL.groove));
         }
-
-        if (state.showCotas) {
-          const addDim3D = (a, b, text, color) => {
-            pushLine(a, b, color, 1.5, 3);
-            const pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
-            labels.push({ x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2, text, color });
-          };
-          addDim3D([0, lay.W + 26, 0], [lay.L, lay.W + 26, 0], `${lay.L} cm`, T.fg);
-          addDim3D([lay.L + 14, 0, 0], [lay.L + 14, lay.W, 0], `${lay.W} cm`, T.fg);
-          addDim3D([-12, 0, 0], [-12, 0, lay.H], `${lay.H} cm`, T.fg);
-          addDim3D([lay.pia.x0, lay.W + 10, 0], [lay.pia.x1, lay.W + 10, 0], `Pia ${lay.pia.w}`, T.c1);
-          addDim3D([lay.fogao.x0, lay.W + 10, 0], [lay.fogao.x1, lay.W + 10, 0], `Fogão ${lay.fogao.w}`, T.c2);
-          addDim3D([lay.geladeira.x0, lay.W + 10, 0], [lay.geladeira.x1, lay.W + 10, 0], `Gelad. ${lay.geladeira.w}`, T.c3);
-        }
-
-        const drawables = [];
-        faces.forEach(f => drawables.push({ kind: 'face', layer: f.layer, avgDepth: f.avgDepth, data: f }));
-        lines.forEach(l => drawables.push({ kind: 'line', layer: l.layer, avgDepth: l.avgDepth, data: l }));
-        drawables.sort((a, b) => (a.layer - b.layer) || (b.avgDepth - a.avgDepth));
-
-        drawables.forEach((item) => {
-          if (item.kind === 'face') {
-            const f = item.data;
-            ctx.save();
-            ctx.beginPath();
-            ctx.moveTo(f.pts[0].x, f.pts[0].y);
-            for (let i = 1; i < f.pts.length; i++) ctx.lineTo(f.pts[i].x, f.pts[i].y);
-            ctx.closePath();
-            if (f.fill) { ctx.fillStyle = f.fill; ctx.fill(); }
-            if (f.stroke) {
-              if (f.dashed) ctx.setLineDash([5, 4]);
-              ctx.strokeStyle = f.stroke; ctx.lineWidth = f.lineWidth; ctx.stroke();
-            }
-            ctx.restore();
-          } else {
-            const l = item.data;
-            ctx.save();
-            if (l.dashed) ctx.setLineDash([5, 4]);
-            ctx.beginPath(); ctx.moveTo(l.pa.x, l.pa.y); ctx.lineTo(l.pb.x, l.pb.y);
-            ctx.strokeStyle = l.color; ctx.lineWidth = l.width; ctx.stroke();
-            ctx.restore();
-          }
+        faces.sort((a, b) => (a.layer - b.layer) || (b.avgDepth - a.avgDepth)).forEach((f) => {
+          ctx.beginPath(); ctx.moveTo(f.pts[0].x, f.pts[0].y);
+          for (let i = 1; i < f.pts.length; i++) ctx.lineTo(f.pts[i].x, f.pts[i].y);
+          ctx.closePath(); ctx.fillStyle = f.fill; ctx.fill(); ctx.strokeStyle = f.stroke; ctx.stroke();
         });
-
-        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        labels.forEach((lb) => {
-          const tw = ctx.measureText(lb.text).width + 10;
-          ctx.fillStyle = hexOrColorWithAlpha(T.bg, 0.88);
-          ctx.strokeStyle = hexOrColorWithAlpha(lb.color, 0.55);
-          ctx.lineWidth = 1;
-          roundRect(ctx, lb.x - tw / 2, lb.y - 9, tw, 18, 4);
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = lb.color;
-          ctx.fillText(lb.text, lb.x, lb.y + 0.5);
-        });
-
-        $('cam-readout').textContent = `${cam.perspective ? 'Perspectiva' : 'Axonométrica'} • ${Math.round(cam.zoom * 100)}%`;
       }
 
       function roundRect(ctx, x, y, w, h, r) {
@@ -2360,6 +3047,13 @@
         Object.assign(state, DEFAULTS);
         activePreset = 'nice_completo';
         cam.yaw = 0.56; cam.pitch = 0.44; cam.zoom = 1.0; cam.panX = 0; cam.panY = 0;
+        cam.doorsOpen = false; cam.lighting = 'day';
+        $('btn-doors').textContent = 'Portas: Fechadas';
+        $('btn-doors').classList.remove('bg-[var(--primary)]', 'text-[var(--primary-foreground)]');
+        $('btn-doors').classList.add('bg-[var(--card)]');
+        $('btn-light').textContent = 'Luz: Dia';
+        $('btn-light').classList.remove('bg-[var(--warning)]', 'text-[var(--primary-foreground)]');
+        $('btn-light').classList.add('bg-[var(--card)]');
         syncInputsFromState();
         renderAll();
         showToast('Configuração padrão restaurada.');
@@ -2400,6 +3094,23 @@
         });
       });
 
+      $('btn-doors').addEventListener('click', () => {
+        cam.doorsOpen = !cam.doorsOpen;
+        $('btn-doors').textContent = cam.doorsOpen ? 'Portas: Abertas' : 'Portas: Fechadas';
+        $('btn-doors').classList.toggle('bg-[var(--card)]', !cam.doorsOpen);
+        $('btn-doors').classList.toggle('bg-[var(--primary)]', cam.doorsOpen);
+        $('btn-doors').classList.toggle('text-[var(--primary-foreground)]', cam.doorsOpen);
+        render3D(getLayout(), getThemeColors(), getPalette(getThemeColors()));
+      });
+      $('btn-light').addEventListener('click', () => {
+        cam.lighting = cam.lighting === 'day' ? 'warm' : 'day';
+        const warm = cam.lighting === 'warm';
+        $('btn-light').textContent = warm ? 'Luz: Quente (LED)' : 'Luz: Dia';
+        $('btn-light').classList.toggle('bg-[var(--card)]', !warm);
+        $('btn-light').classList.toggle('bg-[var(--warning)]', warm);
+        $('btn-light').classList.toggle('text-[var(--primary-foreground)]', warm);
+        render3D(getLayout(), getThemeColors(), getPalette(getThemeColors()));
+      });
       $('btn-proj').addEventListener('click', () => {
         cam.perspective = !cam.perspective;
         $('btn-proj').textContent = cam.perspective ? 'Perspectiva' : 'Axonométrica';
