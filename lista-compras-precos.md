@@ -1,8 +1,9 @@
 # Lista de Compras e Monitoramento de Preços — Cozinha Modulada (Criciúma - SC)
 
-> **Como usar este arquivo:**
-> - Marque `[x]` nos itens já adquiridos para que o monitoramento diário de descontos ignore o que já foi comprado e acompanhe apenas os itens `[ ]` pendentes.
-> - Todos os eletrodomésticos devem ser filtrados obrigatoriamente para **220V** (padrão residencial em Criciúma - SC).
+> **Última coleta ao vivo (Firecrawl Shopping BR):** **22/12/2026**
+> - Marque `[x]` nos itens já adquiridos para que o monitoramento diário ignore o que já foi comprado e acompanhe apenas os itens `[ ]` pendentes.
+> - Todos os eletrodomésticos foram filtrados para **220V** (padrão residencial em Criciúma - SC). Sempre confirme a voltagem `220V` no carrinho antes de concluir o pagamento.
+> - Histórico cronológico das coletas: [historico-precos.md](./historico-precos.md).
 
 ---
 
@@ -11,28 +12,28 @@
 | Parâmetro | Medida / Especificação | Observação de Compra |
 |---|---|---|
 | **Localização / Rede Elétrica** | Criciúma - SC / **220V** | Conferir frete para CEP local e tensão **220V** (descartar 127V/110V). |
-| **Ambiente Total** | `335 cm` (comp.) × `152 cm` (larg.) × `260 cm` (pé-direito) | Corredor estreito (`152 cm`): priorizar geladeira com menor profundidade e portas com boa abertura. |
+| **Ambiente Total** | `335 cm` (comp.) × `152 cm` (larg.) × `260 cm` (pé-direito) | Corredor estreito (`152 cm`): priorizar geladeira com menor profundidade (`71,2 cm` na IF44/IF44S). |
 | **Pedra Existente (Pia)** | `168 cm` (L) × `60 cm` (P) \| `Z = 84..88 cm` | Cuba de `37 cm` posicionada a `19 cm` da borda direita (`X = 112..149 cm`). |
-| **Vão Fogão / Forno** | `87 cm` livres (`X = 168..255 cm`) | Exige balcão `80 × 60 cm` (profundidade 60 cm obrigatória para forno embutir + tampo para cooktop). |
+| **Vão Fogão / Forno** | `87 cm` livres (`X = 168..255 cm`) | Exige balcão `80 × 60 cm` (profundidade `60 cm` obrigatória para forno embutir + tampo para cooktop). |
 | **Vão Geladeira** | `80 cm` livres (`X = 255..335 cm`), aéreo em `Z = 211..244 cm` | Geladeira ideal com largura `60–70 cm` (folga lateral de ventilação) e altura `≤ 190 cm`. |
 | **Parede Esquerda / Quadro Elétrico** | Quadro em `Y = 42..68 cm` (`26 cm` L), `Z = 206..244 cm` (`38 cm` A) | Armário lateral deve livrar a profundidade `0..31 cm` dos aéreos de fundo e manter acesso ao quadro. |
-| **Critério Estético** | Portas retas lisas, sem puxadores salientes, sem vidro total/chanfrado | Linha base **Madesa Nice** (compatível com **Madesa Ágata/Glamy** no balcão 60 cm). |
+| **Critério Estético** | Portas retas lisas, sem puxadores salientes | Linha base **Madesa Nice** (compatível com **Madesa Glamy/Ágata** no balcão `80 × 60 cm`). |
 
 ---
 
-## 1. Móveis Modulados (Madesa Nice + Balcão 60 cm + Complementos)
+## 1. Móveis Modulados — 9 Peças (Preços Reais Firecrawl 22/12/2026)
 
-| Status | Módulo / Peça | Medidas e Especificação | Faixa Normal (R$) | Alvo Desconto Histórico (R$) | Notas / Onde Buscar |
+| Status | Módulo / Peça | Medidas | Melhor Preço Hoje (22/12/2026) | Alvo Histórico | Loja / Link Direto |
 |---|---|---|---|---|---|
-| `[ ]` | **Balcão Pia 120 cm (Madesa Nice)** | `120 × 52 × 84 cm`, sem tampo ou tampo removível; 3 gavetas à esquerda + 2 portas à direita para livrar a cuba | R$ 450 – R$ 650 | **≤ R$ 450 – R$ 500** (à vista) | Loja Oficial Madesa, MadeiraMadeira, Magalu, Amazon, Mercado Livre. |
-| `[ ]` | **Balcão Auxiliar 40 cm (Madesa Nice)** | `40 × 52 × 84 cm`, 1 porta, posicionado à esquerda sob a pedra (`4 cm` de pingadeira cada lado) | R$ 250 – R$ 380 | **≤ R$ 240 – R$ 280** | Confirmar mesma cor/acabamento do balcão de 120 cm. |
-| `[ ]` | **Balcão Forno Embutir + Cooktop 80 cm c/ Tampo (Madesa Ágata ou Glamy)** | `80 × 60 × 84 cm` (profundidade `60 cm` obrigatória para o forno + tampo para recorte do cooktop) | R$ 620 – R$ 750 à vista (até R$ 850 parc.) | **≤ R$ 580 – R$ 650** | Versão sem tampo custa R$ 460–530 caso opte por tampo/pedra à parte. |
-| `[ ]` | **Armário Aéreo Pia 120 cm (Madesa Nice)** | `120 × 31 × 66 cm`, 2 portas lisas (ou opção mista c/ vidro) | R$ 350 – R$ 480 | **≤ R$ 330 – R$ 390** | Alinhamento superior em `Z = 244 cm` (`Z = 178..244 cm`). |
-| `[ ]` | **Armário Aéreo Fogão 80 cm (Madesa Nice)** | `80 × 31 × 66 cm`, 2 portas lisas acima do depurador slim | R$ 250 – R$ 370 | **≤ R$ 240 – R$ 290** | Como o depurador recircula sem duto, 100% do interior fica livre. |
-| `[ ]` | **Armário Aéreo Geladeira 80 cm (Madesa Nice)** | `80 × 31 × 33 cm`, 1 porta basculante com pistão a gás | R$ 230 – R$ 350 | **≤ R$ 210 – R$ 260** | Instalado em `Z = 211..244 cm` deixando respiro acima da geladeira. |
-| `[ ]` | **Nicho Vertical / Adega 20 cm (Madesa)** | `20 × 31 × 66 cm`, compatível com linhas Nice / Ágata / Glamy | R$ 200 – R$ 270 | **≤ R$ 180 – R$ 210** | Fecha o espaço entre o aéreo da pia (120 cm) e o aéreo do fogão (80 cm). |
-| `[ ]` | **Módulo Aberto para Temperos** | `~120 × 18 × 25 cm`, meia-altura/profundidade abaixo do aéreo da pia | R$ 100 – R$ 220 | **≤ R$ 90 – R$ 150** | Prateleira/nicho avulso Madesa ou marcenaria simples; manter `≥ 63 cm` livres acima da pedra. |
-| `[ ]` | **Parede Esquerda (Nicho Micro-ondas + Armário Lateral)** | Aéreo `60 cm` Madesa (correr/aberto) ou módulo frontal `35 cm` (`Y = 33..68 cm`) c/ recorte traseiro para quadro elétrico | R$ 200 – R$ 600 | **≤ R$ 190 – R$ 450** | Aéreo 60 cm Madesa avulso: R$ 200–300 (alvo ≤ R$ 190–230); conjunto sob medida/avulso até R$ 450. |
+| `[ ]` | **1. Balcão Pia 120 cm (Madesa Nice)** | `120 × 52 × 84 cm` | **R$ 374,00** (2P Suspenso Cinza) / **R$ 395,99** Magalu / **R$ 499,98–559,00** (3P 1G) | ≤ R$ 450 – R$ 500 | [Madesa](https://www.madesa.com/products/balcao-pia-2-portas-suspenso-cinza-nice-madesa) · [Magalu](https://www.magazineluiza.com.br/balcao-armario-de-cozinha-2-portas-suspenso-cinza-nice-madesa/p/dc1e603ajh/mo/gcbc/?seller_id=madesamoveis) |
+| `[ ]` | **2. Balcão Auxiliar 40 cm 1P c/ Pés (Madesa Nice)** | `40 × 52 × 84 cm` | **R$ 296,99** (Magalu) / **R$ 297,50** (Madesa) | ≤ R$ 240 – R$ 280 | [Magalu](https://www.magazineluiza.com.br/balcao-armario-de-cozinha-40-cm-1-porta-com-pes-cinza-nice-madesa/p/hff3445c22/mo/gcbc/?seller_id=madesamoveis) · [Madesa](https://www.madesa.com/products/balcao-40-cm-1-porta-pes-cinza-nice-madesa) |
+| `[ ]` | **3. Balcão Forno Embutir + Cooktop 80 × 60 cm (Glamy/Ágata)** | `80 × 60 × 84 cm` | **R$ 442,00** s/ tampo / **R$ 492,89** Magalu / **R$ 586,50** c/ tampo Rustic Glamy | ≤ R$ 580 – R$ 650 (c/ tampo) | [Madesa](https://www.madesa.com/products/balcao-para-forno-embutir-80-60-cm-sem-tampo-rustic-glamy-stella-madesa) · [Magalu](https://www.magazineluiza.com.br/balcao-para-forno-de-embutir-80-x-60-cm-sem-tampo-rustic-glamy-stella-madesa/p/df1bgbdgga/mo/otmo/?seller_id=madesamoveis) |
+| `[ ]` | **4. Armário Aéreo Pia 120 cm 2P (Madesa Nice)** | `120 × 31 × 66 cm` | **R$ 357,00** (Madesa) / **R$ 377,99** (Magalu) | ≤ R$ 330 – R$ 390 | [Madesa](https://www.madesa.com/products/armario-aereo-120-cm-2-portas-crema-nice-madesa) · [Magalu](https://www.magazineluiza.com.br/armario-aereo-120-cm-2-portas-crema-nice-madesa/p/ga92jg6a52/mo/moac/?seller_id=madesamoveis) |
+| `[ ]` | **5. Armário Aéreo Fogão 80 cm (Madesa Nice)** | `80 × 31 × 33–66 cm` | **R$ 212,50** basculante Cinza (Madesa) / **R$ 224,99** (Magalu) | ≤ R$ 240 – R$ 290 | [Madesa](https://www.madesa.com/products/armario-aereo-80-cm-1-porta-basculante-cinza-nice-madesa) · [Magalu](https://www.magazineluiza.com.br/armario-de-cozinha-aereo-80-cm-1-porta-basculante-cinza-nice-madesa/p/eaah1ba760/mo/moac/?seller_id=madesamoveis) |
+| `[ ]` | **6. Armário Aéreo Geladeira 80 cm Basculante (Madesa Nice)** | `80 × 31 × 33 cm` | **R$ 212,50** Cinza (Madesa) / **R$ 224,99** (Magalu) | ≤ R$ 210 – R$ 260 | [Madesa](https://www.madesa.com/products/armario-aereo-80-cm-1-porta-basculante-cinza-nice-madesa) · [Magalu](https://www.magazineluiza.com.br/armario-de-cozinha-aereo-80-cm-1-porta-basculante-cinza-nice-madesa/p/eaah1ba760/mo/moac/?seller_id=madesamoveis) |
+| `[ ]` | **7. Nicho Vertical / Adega 20 cm 4 Nichos (Madesa Nice)** | `20 × 31 × 66 cm` | **R$ 178,50** Cinza (Madesa) / **R$ 197,99** (Magalu) *(NO ALVO!)* | ≤ R$ 180 – R$ 210 | [Madesa](https://www.madesa.com/products/adega-20-cm-com-4-nichos-cinza-nice-madesa) · [Magalu](https://www.magazineluiza.com.br/adega-armario-de-cozinha-20-cm-com-4-nichos-cinza-nice-madesa/p/fc5cf9c928/ud/ubad/?seller_id=madesamoveis) |
+| `[ ]` | **8. Módulo Aberto para Temperos** | `~120 × 18 × 25 cm` | **R$ 100 – R$ 229,50** (Aéreo 2 nichos Madesa Lux R$ 229,50 ou prateleira avulsa ~R$ 100–160) | ≤ R$ 90 – R$ 150 | [Busca Madesa](https://www.madesa.com/busca?q=nicho+cozinha) · [Zoom](https://www.zoom.com.br/search?q=nicho+prateleira+temperos+120cm) |
+| `[ ]` | **9. Parede Esquerda (Nicho Micro-ondas + Armário Lateral)** | `60×31×66 cm` ou `35×31×112 cm` | **R$ 204,00** (Aéreo 60 c/ nicho Madesa) / **R$ 242,99** Pontofrio / **R$ 501,50** (correr vidro Glamy) | ≤ R$ 190 – R$ 450 | [Busca Madesa](https://www.madesa.com/busca?q=aereo+60+nice) · [Zoom](https://www.zoom.com.br/search?q=armario+aereo+60cm+madesa) |
 
 ---
 
@@ -40,14 +41,12 @@
 
 **Checkbox de Compra:** `[ ]` **Geladeira ≥ 400 L Frost Free (220V)**
 
-> **Restrição física:** Vão com `80 cm` de largura e aéreo acima em `Z = 211 cm`. No corredor de `152 cm`, modelos menos profundos facilitam circulação e abertura de porta.
-
-| Modelo de Referência | Capacidade | Dimensões (`L × A × P`) | Encaixe no Vão / Corredor | Faixa Normal (R$) | Alvo Desconto Histórico (R$) |
-|---|---|---|---|---|---|
-| **Electrolux IF44S** *(Destaque corredor)* | 400 L (Inverter AutoSense) | `60,4 × 183,5–185 × 71,2 cm` | **Menor profundidade (`71,2 cm`)** e `~19,6 cm` de folga lateral; `~26 cm` sob aéreo | R$ 3.000 – R$ 3.500 | **≤ R$ 2.750 – R$ 2.950** |
-| **Brastemp BRM54** *(Melhor preço de entrada)* | 400 L (Duplex Freeze Control) | `62,1 × 185,0 × 75,5 cm` | Mais estreita (`62,1 cm`), excelente folga lateral; `26 cm` sob aéreo | R$ 2.600 – R$ 3.200 | **≤ R$ 2.450 – R$ 2.650** |
-| **Electrolux TF70S / TF70** *(Maior freezer)* | 432 L (Duplex AutoSense) | `70,0 × 176–179 × 73,2 cm` | Maior freezer (`~128 L`) e ótima folga vertical (`32+ cm` sob aéreo) | R$ 2.800 – R$ 3.400 | **≤ R$ 2.650 – R$ 2.800** |
-| **Panasonic NR-BB53** *(Mais econômica A+++)* | 425 L (Inverse Inverter/Econavi) | `69,5 × 185,4 × 75,8 cm` | Freezer embaixo, economia A+++, `25,6 cm` de folga sob aéreo | R$ 3.300 – R$ 3.900 | **≤ R$ 3.100 – R$ 3.299** |
+| Modelo de Referência | Capacidade / Dimensões | Melhor Preço Hoje (22/12/2026) | Alvo Histórico | Status / Link Direto |
+|---|---|---|---|---|
+| **Electrolux IF44 / IF44S** *(Destaque corredor 152 cm)* | 400 L Inverter AutoSense (`60,4 × 183,5 × 71,2 cm`) | **R$ 2.706,55** (Branca 220V Loja Electrolux) · **R$ 2.849,00** frete grátis Amazon · **R$ 2.913,06** (IF44S Inox Magalu) | ≤ R$ 2.750 – R$ 2.950 | **NO ALVO** · [Loja Electrolux](https://loja.electrolux.com.br/geladeira-electrolux-frost-free-400l-autosense-inverter-duplex-branca--if44-/p?idsku=310131063&skuId=310131063&region_id=1_1) · [Amazon](https://www.amazon.com.br/Geladeira-Refrigerador-Electrolux-Duplex-IF44/dp/B0GXXB74SK) |
+| **Electrolux TF70 / TF70S** | 431 L AutoSense Duplex (`70,0 × 179 × 73,2 cm`) | **R$ 2.899,00** (Branca Loja Electrolux) · **R$ 2.944,05** (Pontofrio) | ≤ R$ 2.650 – R$ 2.800 | PRÓXIMO · [Zoom](https://www.zoom.com.br/search?q=geladeira+electrolux+tf70s+220v) |
+| **Brastemp BRM54** | 400 L Duplex (`62,1 × 185,0 × 75,5 cm`) | **R$ 3.447,55** (Koerich SC) · **R$ 3.709,00** (Inox Americanas) | ≤ R$ 2.450 – R$ 2.650 | AGUARDAR · [Zoom](https://www.zoom.com.br/search?q=geladeira+brastemp+brm54+220v) |
+| **Panasonic NR-BB53 / NR-BT58** | 425–446 L Inverter 220V *(não é bivolt!)* | **R$ 3.239,00** (NR-BT58 446L Panasonic) · **R$ 2.880,00** (NR-BT50 435L) · NR-BB53 R$ 3.910–4.933 | ≤ R$ 3.100 – R$ 3.299 | **NO ALVO (BT58/BT50)** · [Zoom](https://www.zoom.com.br/search?q=geladeira+panasonic+nr-bb53+220v) |
 
 ---
 
@@ -55,13 +54,12 @@
 
 **Checkbox de Compra:** `[ ]` **Cooktop de Indução 4 Bocas (220V)**
 
-| Modelo de Referência | Perfil | Especificação / Encaixe | Faixa Normal (R$) | Alvo Desconto Histórico (R$) |
-|---|---|---|---|---|
-| **Philco PCTQ1** | Entrada | 4 bocas indução, mesa vitrocerâmica `~59 cm`, 220V | R$ 1.100 – R$ 1.300 | **≤ R$ 850 – R$ 950** |
-| **Midea Even Pro (CYC40P2)** *(Recomendado custo-benefício)* | Custo-benefício | 4 bocas, controle touch/slider, ótimo histórico em promoções | R$ 1.350 – R$ 1.600 | **≤ R$ 999 – R$ 1.150** |
-| **Fischer 4 Bocas Indução Touch** | Intermediário | Boa assistência técnica no Sul/SC, `~59 cm`, 220V | R$ 1.750 – R$ 2.000 | **≤ R$ 1.150 – R$ 1.250** |
-| **Electrolux IE60P (Unicook)** | Intermediário / Premium | Zona Unicook flexível, acabamento superior, 220V | R$ 2.000 – R$ 2.400 | **≤ R$ 1.399 – R$ 1.600** |
-| **Brastemp Indução 4 Bocas** | Premium | Acabamento premium, timer e função turbo, 220V | R$ 2.200 – R$ 2.600 | **≤ R$ 1.700 – R$ 1.900** |
+| Modelo de Referência | Melhor Preço Hoje (22/12/2026) | Alvo Histórico | Status / Link Direto |
+|---|---|---|---|
+| **Fischer 4 Bocas Touch 220V (7.200W)** *(Destaque hoje!)* | **R$ 1.177,80 frete grátis** (Amazon Retail) · **R$ 1.699,00** (Fischer Oficial) | ≤ R$ 1.150 – R$ 1.250 | **NO ALVO** · [Amazon](https://www.amazon.com.br/Cooktop-Fischer-Indu%C3%A7%C3%A3o-Vitrocer%C3%A2mica-Touch/dp/B0DJV2FB64) · [Fischer](https://www.fischer.com.br/cooktop-de-inducao-fischer-4-bocas-vitroceramica-com-touch-screen-220v/p) |
+| **Midea Even Pro (CYC40P2, 8.100W) 220V** | **R$ 1.299,00** (Outlet Midea) · **R$ 1.499,00** novo (Magalu / Leroy Merlin) | ≤ R$ 999 – R$ 1.150 | PRÓXIMO · [Midea Outlet](https://www.midea.com.br/outlet-cooktop-4-bocas-de-inducao-even-pro-midea/p?skuId=1562) · [Magalu](https://www.magazineluiza.com.br/cooktop-4-bocas-de-inducao-even-pro-midea/p/dg02b436k6/ed/ck2b/?seller_id=mideacarrier) |
+| **Philco PCT40A / PCTQ1 220V** | **R$ 1.059,99** (PCT40A Magalu) · **R$ 1.452,68** (PCTQ1 Shopee) | ≤ R$ 850 – R$ 950 | PRÓXIMO · [Zoom](https://www.zoom.com.br/search?q=cooktop+inducao+philco+pctq1+220v) |
+| **Electrolux Efficient / IE60P 220V** | **R$ 1.301,06** (Efficient Amazon Retail) · **R$ 1.394,07** (Casas Bahia) · IE60P **R$ 2.799,00** | ≤ R$ 1.399 – R$ 1.600 | **NO ALVO (Efficient)** · [Zoom](https://www.zoom.com.br/search?q=cooktop+inducao+electrolux+ie60p+220v) |
 
 ---
 
@@ -69,13 +67,13 @@
 
 **Checkbox de Compra:** `[ ]` **Forno Elétrico de Embutir 60 cm (220V)**
 
-| Modelo de Referência | Capacidade | Observações Técnicas | Faixa Normal (R$) | Alvo Desconto Histórico (R$) |
-|---|---|---|---|---|
-| **Consul COB47BE / COB84** | 47 L / 84 L | Opções enxuta (47 L) ou ampla (84 L), embutir `60 cm`, 220V | R$ 1.400 – R$ 1.800 | **≤ R$ 1.000 – R$ 1.300** |
-| **Fischer Fit Line** | 48 L | Compacto de entrada, ótima rede técnica em SC, 220V | R$ 1.450 – R$ 1.750 | **≤ R$ 1.100 – R$ 1.350** |
-| **Midea 78 L Digital** | 78 L | Boa litragem e painel digital por preço competitivo | R$ 1.600 – R$ 1.950 | **≤ R$ 1.200 – R$ 1.500** |
-| **Electrolux Efficient OE8EL** *(Recomendado custo-benefício)* | 80 L | Grande volume interno (80 L), design limpo, excelente custo-benefício | R$ 1.900 – R$ 2.300 | **≤ R$ 1.500 – R$ 1.700** |
-| **Electrolux Experience Air Fryer OE8EA** | 80 L | Função Air Fryer + convecção, versão mais completa | R$ 2.300 – R$ 2.800 | **≤ R$ 1.800 – R$ 2.100** |
+| Modelo de Referência | Melhor Preço Hoje (22/12/2026) | Alvo Histórico | Status / Link Direto |
+|---|---|---|---|
+| **Fischer Fit Line 48 L Preto 220V** *(Abaixo do piso!)* | **R$ 889,90 frete grátis** (Amazon Retail) · **R$ 1.049,00 frete grátis** (Fischer Oficial) | ≤ R$ 1.100 – R$ 1.350 | **NO ALVO** · [Amazon](https://www.amazon.com.br/FISCHER-FORNO-EL%C3%89TRICO-EMBUTIR-34493-95482/dp/B0CVS9FS18) · [Fischer](https://www.fischer.com.br/forno-eletrico-fischer-fit-line-embutir-48l/p?color=5440&Voltagem=5474) |
+| **Consul COB47BE 47 L / COB84 84 L 220V** | **R$ 1.079,10** (47L Consul Oficial) · **R$ 1.099,91** (Leroy Merlin) · **R$ 1.565,10** (84L) | ≤ R$ 1.000 – R$ 1.300 | **NO ALVO** · [Consul Oficial](https://www.consul.com.br/forno-de-embutir-eletrico-47-litros-preto-com-funcao-gratinar-cob47be/p?idsku=326183313) · [Leroy Merlin](https://www.leroymerlin.com.br/forno-eletrico-de-embutir-47l-consul-com-grill-e-timer-cob47bebna-preto-220v_92376564) |
+| **Midea 68 L Digital (TSM62 / TSD62 Air Fryer) 220V** | **R$ 1.299,00** (TSM62) · **R$ 1.399,00** (TSD62 Air Fryer Midea Oficial) | ≤ R$ 1.200 – R$ 1.500 | **NO ALVO** · [Zoom](https://www.zoom.com.br/search?q=forno+embutir+midea+68l+220v) |
+| **Electrolux Efficient OE8EL 80 L 220V** *(Rec. 80 L)* | **R$ 1.533,57** (Magalu) · **R$ 1.649,00** frete grátis Amazon · **R$ 1.669,00** (Loja Electrolux) | ≤ R$ 1.500 – R$ 1.700 | **NO ALVO** · [Magalu](https://www.magazineluiza.com.br/forno-eletrico-de-embutir-electrolux-grill-80l-preto-efficient-oe8el-220v/p/242667500/ed/frne/?seller_id=magazineluiza) · [Amazon](https://www.amazon.com.br/Embutir-El%C3%A9trico-Electrolux-Efficient-PerfectCook/dp/B0CJCS371K) |
+| **Electrolux Experience Air Fryer OE8EA 80 L 220V** | **R$ 1.910,82** (Pontofrio) | ≤ R$ 1.800 – R$ 2.100 | **NO ALVO** · [Zoom](https://www.zoom.com.br/search?q=forno+embutir+electrolux+oe8ea+220v) |
 
 ---
 
@@ -83,40 +81,36 @@
 
 **Checkbox de Compra:** `[ ]` **Depurador Slim 80 cm (ou 60 cm) (220V)**
 
-> **Recomendação de encaixe:** o modelo de **80 cm** alinha exatamente com a largura do balcão (`80 cm`) e do armário aéreo (`80 cm`), além de cobrir toda a área de vapor ao redor do cooktop (`~60 cm`).
-
-| Modelo de Referência | Largura / Altura | Vazão / Perfil | Faixa Normal (R$) | Alvo Desconto Histórico (R$) |
-|---|---|---|---|---|
-| **Colormaq Cook 80 cm** | `80 cm` (slim) | Entrada funcional, recirculação | R$ 380 – R$ 480 | **≤ R$ 330 – R$ 360** |
-| **Suggar Slim 80 cm (DPS181 / DPS182)** *(Recomendado)* | `80 × 48 × 8,5 cm` | `430 m³/h`, ótimo custo-benefício e baixo perfil | R$ 450 – R$ 650 | **≤ R$ 380 – R$ 450** |
-| **Electrolux DE80X (Inox)** | `80 cm` (slim) | Acabamento inox, máscara captadora | R$ 600 – R$ 800 | **≤ R$ 500 – R$ 580** |
-| **Suggar Slim 60 cm (DPS161 / DPS162)** *(Alternativa 60 cm)* | `60 × 48 × 8,5 cm` | Usar apenas se optar por nicho/aéreo de 60 cm ou folga lateral | R$ 350 – R$ 500 | **≤ R$ 320 – R$ 360** |
+| Modelo de Referência | Melhor Preço Hoje (22/12/2026) | Alvo Histórico | Status / Link Direto |
+|---|---|---|---|
+| **Suggar Slim 80 cm Preto 220V (DPS182PT, 430 m³/h)** *(Rec.)* | **R$ 386,10** (Carrefour) · **R$ 399,00** (Amazon) · **R$ 422,10** (Branco Suggar Oficial) | ≤ R$ 380 – R$ 450 | **NO ALVO** · [Amazon](https://www.amazon.com.br/SUGGAR-DEPURADOR-SLIM-PRETO-DPS182PT/dp/B0B3SJ8YLP) |
+| **Continental / Colormaq Cook 80 cm 220V** | **R$ 370,93 – R$ 450,00** | ≤ R$ 330 – R$ 360 | PRÓXIMO · [Zoom](https://www.zoom.com.br/search?q=depurador+colormaq+80cm+220v) |
+| **Electrolux DE80X 80 cm Inox 220V** | **R$ 668,20** | ≤ R$ 500 – R$ 580 | AGUARDAR · [Zoom](https://www.zoom.com.br/search?q=depurador+electrolux+de80x+220v) |
+| **Suggar Slim 60 cm 220V** | **R$ 314,57** (Casa & Video) · **R$ 359,99** (Amazon) | ≤ R$ 320 – R$ 360 | **NO ALVO** · [Zoom](https://www.zoom.com.br/search?q=depurador+suggar+slim+60cm+220v) |
 
 ---
 
-## 6. Resumo Orçamentário Consolidado (Compra Gradual)
+## 6. Resumo Orçamentário Consolidado (Coleta Real 22/12/2026)
 
-| Categoria | Cenário Econômico (Ofertas Reais) | Cenário Recomendado Custo-Benefício (Ofertas Reais) | Referência Sem Garimpo (Preço Cheio) |
+| Categoria | Cenário Econômico Hoje | Cenário Recomendado Hoje | Referência Sem Garimpo |
 |---|---|---|---|
-| **Móveis Modulados (conjunto completo)** | R$ 2.510 | R$ 2.910 | R$ 4.070 |
-| **Geladeira ≥ 400 L (220V)** | R$ 2.550 *(BRM54)* | R$ 2.850 *(IF44S / TF70S)* | R$ 3.500 |
-| **Cooktop Indução 4 Bocas (220V)** | R$ 900 *(PCTQ1)* | R$ 1.050 *(Midea Even Pro)* | R$ 1.600 |
-| **Forno Elétrico Embutir 60 cm (220V)** | R$ 1.150 *(COB47 / Fit Line)* | R$ 1.600 *(Electrolux OE8EL)* | R$ 2.100 |
-| **Depurador Slim 80 cm (220V)** | R$ 340 *(Colormaq 80)* | R$ 410 *(Suggar Slim 80)* | R$ 650 |
-| **Subtotal Itens** | **R$ 7.450** | **R$ 8.820** | **R$ 11.920** |
-| **Frete Estimado (Criciúma - SC)** | R$ 250 – R$ 600 | R$ 250 – R$ 600 | R$ 250 – R$ 600 |
-| **Total Geral Estimado** | **R$ 7.700 – R$ 8.050** | **R$ 9.070 – R$ 9.420** | **R$ 12.170 – R$ 12.520+** |
+| **Móveis Modulados (9 peças)** | R$ 2.419 *(2P + s/ tampo + aéreo 60)* | R$ 2.765 *(3P1G + c/ tampo + lat.)* | R$ 4.070 |
+| **Geladeira ≥ 400 L (220V)** | R$ 2.707 *(Electrolux IF44)* | R$ 2.707 *(Electrolux IF44)* | R$ 3.500 |
+| **Cooktop Indução 4 Bocas (220V)** | R$ 1.060 *(Philco PCT40A)* | R$ 1.178 *(Fischer 4B Touch)* | R$ 1.600 |
+| **Forno Elétrico Embutir 60 cm (220V)** | R$ 890 *(Fischer Fit Line 48L)* | R$ 1.534 *(Electrolux OE8EL 80L)* | R$ 2.100 |
+| **Depurador Slim (220V)** | R$ 315 *(Suggar 60cm)* | R$ 399 *(Suggar Slim 80cm)* | R$ 650 |
+| **Subtotal Itens** | **R$ 7.391** | **R$ 8.583** | **R$ 11.920** |
+| **Frete Estimado (itens sem frete grátis)** | R$ 200 – R$ 550 | R$ 200 – R$ 550 | R$ 250 – R$ 600 |
+| **Total Geral Estimado** | **R$ 7.591 – R$ 7.941** | **R$ 8.783 – R$ 9.133** | **R$ 12.170 – R$ 12.520+** |
 
-> **Economia potencial monitorando ofertas reais históricas:** entre **R$ 2.750 e R$ 4.450** em relação aos preços cheios de vitrine.
+> **Economia real já encontrada hoje (22/12/2026):** até **~R$ 3.337 – R$ 4.579** abaixo dos preços cheios de referência!
 
 ---
 
 ## 7. Critérios Técnicos e Regras de Validação de Desconto Real
 
-Para a rotina diária de monitoramento (e conferência manual antes de fechar o pedido):
-
-1. **Tensão obrigatória 220V:** Criciúma - SC opera em 220V fase-neutro/fase-fase conforme instalação local; anúncios 127V/110V (muito comuns em promoções relâmpago do Sudeste) devem ser descartados imediatamente.
-2. **Filtro anti-"metade do dobro" (histórico real):** comparar o preço encontrado (já somando cupom/Pix quando aplicável) contra a curva histórica recente no **Zoom**, **Buscapé**, **Promobit** e **Pelando** — só considerar "desconto real" quando atingir ou ficar abaixo da coluna **Alvo Desconto Histórico**, ou cair ≥ 15% abaixo da média real dos últimos 40–90 dias.
-3. **Lojas prioritárias confiáveis:** Loja Oficial Madesa, MadeiraMadeira, Amazon (vendido/entregue por Amazon), Magazine Luiza (vendido/entregue por Magalu), Mercado Livre (lojas oficiais), Casas Bahia, Fast Shop, Lojas Colombo, Koerich e lojas oficiais das fabricantes (Electrolux, Brastemp, Consul, Panasonic, Midea, Fischer).
-4. **Cálculo com frete para Criciúma - SC:** sempre verificar se o frete não anula o desconto do produto (especialmente para móveis pesados e geladeira).
-5. **Infraestrutura elétrica pré-instalação (quadro na parede esquerda):** prever circuitos dedicados 220V no quadro para o cooktop de indução (disjuntor 32A–40A e cabo 6 mm², conforme manual do modelo escolhido) e para o forno elétrico de embutir (disjuntor 16A–20A e cabo 2,5–4 mm²), além de manter o vão de ventilação traseiro/inferior previsto no balcão de 60 cm.
+1. **Tensão obrigatória 220V:** Criciúma - SC opera em 220V; anúncios 127V/110V (comuns em promoções relâmpago) devem ser descartados imediatamente.
+2. **Filtro anti-"metade do dobro":** comparar o preço final (Pix/cupom) contra a curva histórica recente em **Zoom**, **Buscapé**, **Promobit** e **Pelando** e os alvos acima.
+3. **Lojas prioritárias confiáveis:** Loja Oficial Madesa, Magalu, Amazon (Retail/oficial), MadeiraMadeira, Leroy Merlin, Casas Bahia, Pontofrio, Fast Shop, Koerich, Colombo e lojas oficiais das fabricantes (Electrolux, Consul, Fischer, Midea, Panasonic, Suggar).
+4. **Cálculo com frete para Criciúma - SC:** sempre checar o frete no carrinho (especialmente móveis pesados e geladeira).
+5. **Infraestrutura elétrica pré-instalação:** prever circuitos dedicados 220V no quadro da parede esquerda (cooktop indução 32–40A cabo 6 mm²; forno embutir 16–20A cabo 2,5–4 mm²).
